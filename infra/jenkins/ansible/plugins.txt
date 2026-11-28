@@ -8,3 +8,4 @@ plain-credentials
 ssh-agent
 ws-cleanup
 job-dsl
+ansible
