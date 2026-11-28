@@ -1,3 +1,4 @@
+---
 - name: Check that the S3 keys are set
   assert:
     that:

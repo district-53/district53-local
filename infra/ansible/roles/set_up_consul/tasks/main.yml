@@ -1,3 +1,4 @@
+---
 - name: Consul config
   template:
     src: consul.hcl.j2

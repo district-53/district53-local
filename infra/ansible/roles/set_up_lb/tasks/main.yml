@@ -1,3 +1,4 @@
+---
 - name: Generate nginx lb config
   template:
     src: lb_template.j2

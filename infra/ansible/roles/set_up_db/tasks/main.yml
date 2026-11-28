@@ -1,3 +1,4 @@
+---
 - name: Check that the db password is set
   assert:
     that: db_password is defined and db_password | length > 0

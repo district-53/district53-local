@@ -1,3 +1,4 @@
+---
 - name: Restart consul
   service:
     name: consul

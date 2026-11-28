@@ -1,3 +1,4 @@
+---
 - name: Common setup and Consul agent on every VM
   hosts: all
   become: true

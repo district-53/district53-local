@@ -1,3 +1,4 @@
+---
 - name: Restart seaweedfs
   systemd:
     name: seaweedfs
