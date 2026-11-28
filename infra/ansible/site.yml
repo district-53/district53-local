@@ -8,20 +8,20 @@
 - name: Set up db
   hosts: db
   become: true
-  roles:  
-   - set_up_db
-   - set_up_seaweedfs
+  roles:
+    - set_up_db
+    - set_up_seaweedfs
 
 
 - name: Set up apps
   hosts: apps
   become: true
-  roles:  
-   - set_up_apps
+  roles:
+    - set_up_apps
 
 
 - name: Set up lb
   hosts: lb
   become: true
-  roles:  
-   - set_up_lb
+  roles:
+    - set_up_lb
