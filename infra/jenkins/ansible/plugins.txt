@@ -5,4 +5,10 @@ credentials
 credentials-binding
 ssh-credentials
 plain-credentials
+<<<<<<< HEAD
 job-dsl
+=======
+ssh-agent
+ws-cleanup
+job-dsl
+>>>>>>> origin/main

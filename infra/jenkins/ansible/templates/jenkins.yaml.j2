@@ -7,23 +7,23 @@ jenkins:
       users:
         - id: "admin"
           password: "{{ jenkins_admin_password }}"
-  authorizationStrategy:
-    loggedInUsersCanDoAnything:
-      allowAnonymousRead: false
-
   nodes:
     - permanent:
         name: "host"
         labelString: "host"
+        remoteFS: "{{ jenkins_agent_dir }}"
         numExecutors: 1
-        remoteFS: 'C:\jenkins-agent'
         launcher:
           inbound:
             webSocket: true
+        retentionStrategy: "always"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
 
 unclassified:
   location:
-    url: "http://192.168.56.30:8080/"
+    url: "{{ jenkins_url | default('http://192.168.56.30:8080/') }}"
 
 credentials:
   system:
@@ -33,6 +33,7 @@ credentials:
               scope: GLOBAL
               id: "ansible-ssh-key"
               username: "ansible"
+              description: "Ansible SSH key"
               privateKeySource:
                 directEntry:
                   privateKey: "${readFile:/var/lib/jenkins/casc_secrets/ansible_key}"
@@ -40,19 +41,19 @@ credentials:
               scope: GLOBAL
               id: "ansible-vault-pass"
               fileName: "vault_password"
+              description: "Ansible Vault password"
               secretBytes: "${readFileBase64:/var/lib/jenkins/casc_secrets/vault_password}"
 
 jobs:
   - script: |
-      def pipelines = ['packer', 'infra', 'config']
-      pipelines.each { name ->
+      ['packer', 'infra', 'config'].each { name ->
         pipelineJob(name) {
           definition {
             cpsScm {
               scm {
                 git {
-                  remote { url('https://github.com/district-53/district53-project.git') }
-                  branch('*/{{ jenkins_branch | default("main") }}')
+                  remote { url('{{ jenkins_repo_url }}') }
+                  branch('*/{{ jenkins_pipelines_branch }}')
                 }
               }
               scriptPath('infra/jenkins/pipelines/' + name + '.Jenkinsfile')

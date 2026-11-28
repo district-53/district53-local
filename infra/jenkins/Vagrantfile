@@ -1,6 +1,8 @@
-secrets = File.expand_path("../secrets", __dir__)
-read_secret = ->(name) { f = File.join(secrets, name); File.exist?(f) ? File.read(f).strip : "" }
-
+secrets_dir = File.expand_path("../secrets", __dir__)
+read_secret = ->(name) {
+  path = File.join(secrets_dir, name)
+  File.exist?(path) ? File.read(path).strip : ""
+}
 Vagrant.configure("2") do |config|
   config.vm.define "jenkins" do |jenkins|
     jenkins.vm.box = ENV.fetch("JENKINS_BOX", "district53/base")
@@ -12,7 +14,6 @@ Vagrant.configure("2") do |config|
       vb.cpus   = 2
     end
   end
-
   config.vm.provision "ansible_local" do |ansible|
     ansible.install = true
     ansible.compatibility_mode = "2.0"
