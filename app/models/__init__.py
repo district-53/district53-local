@@ -12,6 +12,7 @@ from models.spy import Spy
 from models.tournaments import Tournament, TournamentEntry
 from models.user import User
 from models.user_ips import IP
+from models.company_requests import CompanyRequest
 
 __all__ = [
     "IP",
@@ -30,4 +31,5 @@ __all__ = [
     "Tournament",
     "TournamentEntry",
     "User",
+    "CompanyRequest",
 ]

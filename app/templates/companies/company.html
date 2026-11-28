@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }}{% endblock %}
+{% block body %}
+<main class="container py-5">
+    <a href="{{ url_for('companies.list_companies') }}">&larr; All companies</a>
+    <h1 class="font-title mt-2">{{ company.name }}</h1>
+    <p class="text-secondary fst-italic">{{ company.motto }}</p>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }}">{{ message }}</div>
+    {% endfor %}
+
+    <h2 class="h4 mt-4">Members</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Knight</th>
+                {% if is_member %}<th>Strength</th><th>Dexterity</th><th>Constitution</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in members %}
+                <tr>
+                    <td>{{ member.name }}{% if member.is_leader %} <span class="badge bg-warning text-dark">leader</span>{% endif %}</td>
+                    {% if is_member %}
+                        <td>{{ member.stats.strength }}</td>
+                        <td>{{ member.stats.dexterity }}</td>
+                        <td>{{ member.stats.constitution }}</td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if can_join %}
+        <form method="post" action="{{ url_for('companies.join', company_id=company.id) }}">
+            <button class="btn btn-primary">Ask to join</button>
+        </form>
+    {% endif %}
+
+    {% if is_member and not is_leader %}
+        <form method="post" action="{{ url_for('companies.leave') }}">
+            <button class="btn btn-outline-danger">Leave company</button>
+        </form>
+    {% endif %}
+
+    {% if is_leader %}
+        <h2 class="h4 mt-4">Join requests</h2>
+        {% for req in requests %}
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span>{{ req.name }}</span>
+                <form method="post" action="{{ url_for('companies.decide', request_id=req.id, decision='accept') }}">
+                    <button class="btn btn-sm btn-success">Accept</button>
+                </form>
+                <form method="post" action="{{ url_for('companies.decide', request_id=req.id, decision='decline') }}">
+                    <button class="btn btn-sm btn-outline-secondary">Decline</button>
+                </form>
+            </div>
+        {% else %}
+            <p class="text-secondary">No requests.</p>
+        {% endfor %}
+    {% endif %}
+</main>
+{% endblock %}

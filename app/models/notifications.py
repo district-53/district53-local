@@ -2,7 +2,7 @@ from extensions import db
 
 from models.utils import now
 
-NOTIFICATION_KINDS = ("house_request", "challenge", "tournament")
+NOTIFICATION_KINDS = ("house_request", "company_request", "challenge", "tournament")
 
 
 class Notification(db.Model):

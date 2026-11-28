@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block body %}
+<main class="container py-5">
+    <h1 class="font-title mb-4">Companies</h1>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }}">{{ message }}</div>
+    {% endfor %}
+
+    <ul class="list-group mb-4">
+        {% for company in companies %}
+            <li class="list-group-item">
+                <a href="{{ url_for('companies.company', company_id=company.id) }}">{{ company.name }}</a>
+                <span class="text-secondary fst-italic">{{ company.motto }}</span>
+            </li>
+        {% else %}
+            <li class="list-group-item text-secondary">No companies yet.</li>
+        {% endfor %}
+    </ul>
+
+    <h2 class="h4">Create a company</h2>
+    <form method="post" action="{{ url_for('companies.create_company') }}" class="row g-2">
+        <div class="col-md-4">
+            <input name="name" class="form-control" placeholder="Name" maxlength="64" required>
+        </div>
+        <div class="col-md-6">
+            <input name="motto" class="form-control" placeholder="Motto">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Create</button>
+        </div>
+    </form>
+</main>
+{% endblock %}
