@@ -1,3 +1,4 @@
+---
 postgres_version: 18
 db_name: "hall"
 db_user: "hall_app"

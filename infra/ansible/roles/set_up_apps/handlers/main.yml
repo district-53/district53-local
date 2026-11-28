@@ -1,3 +1,4 @@
+---
 - name: Restart hall
   ansible.builtin.systemd_service:
     name: hall

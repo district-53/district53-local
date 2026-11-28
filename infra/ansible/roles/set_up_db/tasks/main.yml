@@ -1,3 +1,4 @@
+---
 - name: Check that the db password is set
   assert:
     that: db_password is defined and db_password | length > 0
@@ -58,3 +59,11 @@
     roles: PUBLIC
     state: absent
   become_user: postgres
+
+- name: Firewall
+  community.general.ufw:
+    rule: allow
+    port: "5432"
+    proto: tcp
+    from_ip: "{{ item }}"
+  loop: "{{ groups['apps'] }}"

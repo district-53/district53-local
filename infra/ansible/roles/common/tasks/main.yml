@@ -1,3 +1,4 @@
+---
 - name: Harden sshd
   ansible.builtin.copy:
     src: sshd-hardening.conf

@@ -1,9 +1,12 @@
 from pathlib import Path
-from werkzeug.datastructures import FileStorage
+
+from errors import DomainError
 from extensions import db
-from models import House, User
+from models import House, Item
 from repositories import user_repo
-from repositories.picture_repo import save_picture, PictureError
+from repositories.picture_repo import save_picture
+from sqlalchemy import select
+from werkzeug.datastructures import FileStorage
 
 HOUSES = [
     ("Stark",     "Winter Is Coming"),
@@ -30,11 +33,27 @@ KNIGHTS = [
 ]
 
 NOBLES = [
-    ("Ned Stark",        "Stark", "ned_stark.png"),
-    ("Cersei Lannister", "Lannister", "cersei_lannister.png"),
-    ("Olenna Tyrell",    "Tyrell", "olenna_tyrell.png"),
+    ("Ned Stark",        "Stark",   "ned_stark.png"),
+    ("Cersei Lannister", "Lannister",   "cersei_lannister.png"),
+    ("Olenna Tyrell",    "Tyrell",  "olenna_tyrell.png"),
 ]
 
+ITEMS = [
+    ("Longsword",            "weapon",  5,  -1,  -1),
+    ("Valyrian Steel Sword", "weapon",  7,   7, -10),
+    ("War Hammer",           "weapon", 12,  -6,  -3),
+    ("Longbow",              "weapon", -4,  12,  -5),
+    ("Lance",                "weapon",  9, -10,   4),
+    ("Leather Armor",        "armor",  -3,   4,   2),
+    ("Chain Mail",           "armor",  -1,  -3,   7),
+    ("Plate Armor",          "armor",  -2, -10,  15),
+    ("Wooden Shield",        "shield", -1,  -1,   4),
+    ("Kite Shield",          "shield", -3,  -5,  11),
+    ("Leather Cap",          "helmet", -2,   2,   2),
+    ("Great Helm",           "helmet",  0,  -6,   8),
+]
+
+ITEMS_DIR = Path(__file__).resolve().parent / "items"
 PORTRAITS_DIR = Path(__file__).resolve().parent / "portraits"
 PORTRAITS = {
     **{username: photo for username, _, _, _, photo in KNIGHTS if photo},
@@ -42,41 +61,56 @@ PORTRAITS = {
 }
 
 def add_houses():
+    existing = set(db.session.scalars(select(House.name)))
     for name, motto in HOUSES:
-        if not House.query.filter_by(name=name).first():
+        if name not in existing:
             db.session.add(House(name=name, motto=motto))
     db.session.commit()
 
 def add_people():
-    for username, house_name, stats, knight_type, _photo in KNIGHTS:
-        if User.query.filter_by(username=username).first():
+    houses = {house.name: house.id for house in db.session.scalars(select(House))}
+
+    for username, house_name, (strength, dexterity, constitution), knight_type, _photo in KNIGHTS:
+        if user_repo.username_taken(username):
             continue
-        house = House.query.filter_by(name=house_name).first()
         user_repo.create_user(
             username=username,
             email=username.lower().replace(" ", "_") + "@example.com",
             password=username.split()[-1].lower(),
             role="knight",
-            house_id=house.id,
-            stats={"strength": stats[0], "dexterity": stats[1], "constitution": stats[2]},
+            house_id=houses[house_name],
+            stats={"strength": strength, "dexterity": dexterity, "constitution": constitution},
             knight_type=knight_type,
         )
 
     for username, house_name, _photo in NOBLES:
-        if User.query.filter_by(username=username).first():
+        if user_repo.username_taken(username):
             continue
-        house = House.query.filter_by(name=house_name).first()
         user_repo.create_user(
             username=username,
             email=username.lower().replace(" ", "_") + "@example.com",
             password=username.split()[-1].lower(),
             role="noble",
-            house_id=house.id,
+            house_id=houses[house_name],
         )
+    db.session.commit()
+
+def add_items():
+    existing = {item.name: item for item in db.session.scalars(select(Item))}
+    for name, slot, strength, dexterity, constitution in ITEMS:
+        item = existing.get(name)
+        if item is None:
+            item = Item(name=name)
+            db.session.add(item)
+        item.slot = slot
+        item.str = strength
+        item.dex = dexterity
+        item.con = constitution
+    db.session.commit()
 
 def add_portraits():
     for username, filename in PORTRAITS.items():
-        user = User.query.filter_by(username=username).first()
+        user = user_repo.get_user_by_username(username)
         if user is None or user.photo_id:
             continue
 
@@ -89,17 +123,39 @@ def add_portraits():
             upload = FileStorage(stream=stream, filename=filename, content_type="image/png")
             try:
                 picture = save_picture(upload, uploaded_by=user.id)
-            except PictureError as error:
-                print(f"[seed] skipped portrait for {username}: {error}")
-                db.session.rollback()
-                return
+            except DomainError as error:
+                print(f"[seed] skipped portrait for {username}: {error.message}")
+                continue
 
         user.photo_id = picture.id
+        db.session.commit()
 
+def add_item_images():
+    for item in db.session.scalars(select(Item)):
+        if item.picture_id:
+            continue
+
+        filename = item.name.lower().replace(" ", "_") + ".png"     # "Kite Shield" -> kite_shield.png
+        path = ITEMS_DIR / filename
+        if not path.is_file():
+            print(f"[seed] image missing for {item.name}: {path}")
+            continue
+
+        with path.open("rb") as stream:
+            upload = FileStorage(stream=stream, filename=filename, content_type="image/png")
+            try:
+                picture = save_picture(upload)
+            except DomainError as error:
+                print(f"[seed] skipped image for {item.name}: {error.message}")
+                continue
+
+        item.picture_id = picture.id
     db.session.commit()
-
 
 def seed():
     add_houses()
     add_people()
+    add_items()
     add_portraits()
+    add_item_images()
+
