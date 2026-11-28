@@ -26,7 +26,7 @@ pipeline {
             when { expression { params.action == 'destroy' } }
             steps {
                 dir('infra/vms') {
-                    sh("vagrant destroy -f ${selectedVms()}")
+                    bat("vagrant destroy -f ${selectedVms()}")
                 }
             }
         }
@@ -35,7 +35,7 @@ pipeline {
             when { expression { params.action == 'up' } }
             steps {
                 dir('infra/vms') {
-                    sh("vagrant up ${selectedVms()}")
+                    bat("vagrant up ${selectedVms()}")
                 }
             }
         }
@@ -44,7 +44,7 @@ pipeline {
             when { expression { params.action == 'reload' } }
             steps {
                 dir('infra/vms') {
-                    sh("vagrant reload ${selectedVms()}")
+                    bat("vagrant reload ${selectedVms()}")
                 }
             }
         }
@@ -53,7 +53,7 @@ pipeline {
             when { expression { params.action == 'halt' } }
             steps {
                 dir('infra/vms') {
-                    sh("vagrant halt ${selectedVms()}")
+                    bat("vagrant halt ${selectedVms()}")
                 }
             }
         }

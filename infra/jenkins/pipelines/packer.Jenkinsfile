@@ -4,7 +4,7 @@ List selectImage() {
     if (params.app)     { images.add('app') }
     if (params.lb)      { images.add('lb') }
 
-    def baseMissing = sh(script: 'vagrant box list | grep -q "^district53/base "', returnStatus: true) != 0
+    def baseMissing = bat(script: 'vagrant box list | grep -q "^district53/base "', returnStatus: true) != 0
     if (params.base || (!images.isEmpty() && baseMissing)) {
         images.add(0, 'base')
     }
@@ -28,7 +28,7 @@ pipeline {
         stage('Init') {
             steps {
                 dir('infra/packer') {
-                    sh('packer init .')
+                    bat('packer init .')
                 }
             }
         }
@@ -37,7 +37,7 @@ pipeline {
             steps {
                 dir('infra/packer') {
                     withCredentials([sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY')]) {
-                        sh('mkdir -p keys && ssh-keygen -y -f "$SSH_KEY" > keys/ansible.pub')
+                        bat('mkdir -p keys && ssh-keygen -y -f "$SSH_KEY" > keys/ansible.pub')
                     }
                 }
             }
@@ -49,9 +49,9 @@ pipeline {
                     script {
                         for (img in selectImage()) {
                             if (img == 'base') {
-                                sh('packer validate base.pkr.hcl')
+                                bat('packer validate base.pkr.hcl')
                             } else {
-                                sh("packer validate -syntax-only ${img}.pkr.hcl")
+                                bat("packer validate -syntax-only ${img}.pkr.hcl")
                             }
                         }
                     }
@@ -72,8 +72,8 @@ pipeline {
                             jenkins: 'output/jenkins/package.box',
                         ]
                         for (img in selectImage()) {
-                            sh("packer build -force ${img}.pkr.hcl")
-                            sh("vagrant box add --force --name district53/${img} ${boxFiles[img]}")
+                            bat("packer build -force ${img}.pkr.hcl")
+                            bat("vagrant box add --force --name district53/${img} ${boxFiles[img]}")
                         }
                     }
                 }
