@@ -5,7 +5,6 @@
   vars:
     plugin_manager_version: "2.16.0"
     plugin_manager_jar: /opt/jenkins-plugin-manager.jar
-    jenkins_agent_dir: /Users/user/jenkins-agent
     jenkins_repo_url: https://github.com/district-53/district53-project.git
     jenkins_pipelines_branch: main
 
