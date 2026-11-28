@@ -1,5 +1,6 @@
 jenkins:
   systemMessage: "Jenkins is configured by Ansible"
+  numExecutors: 2
   securityRealm:
     local:
       allowsSignup: false
@@ -20,6 +21,10 @@ jenkins:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
 
+unclassified:
+  location:
+    url: "{{ jenkins_url | default('http://192.168.56.30:8080/') }}"
+
 credentials:
   system:
     domainCredentials:
@@ -32,6 +37,12 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: "${readFile:/var/lib/jenkins/casc_secrets/ansible_key}"
+          - file:
+              scope: GLOBAL
+              id: "ansible-vault-pass"
+              fileName: "vault_password"
+              description: "Ansible Vault password"
+              secretBytes: "${readFileBase64:/var/lib/jenkins/casc_secrets/vault_password}"
 
 jobs:
   - script: |

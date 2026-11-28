@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { label 'built-in' }
     environment {
         ANSIBLE_HOST_KEY_CHECKING = 'False'
     }
@@ -8,7 +8,7 @@ pipeline {
         stage('Syntax') {
             steps {
                 dir('infra/ansible') {
-                    sh('ansible-playbook --syntax-check -i inventories/hosts.ini site.yml')
+                    sh('ansible-playbook site.yml --syntax-check')
                 }
             }
         }
@@ -16,8 +16,11 @@ pipeline {
         stage('Ping') {
             steps {
                 dir('infra/ansible') {
-                    withCredentials([sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
-                        sh('ansible --private-key $SSH_KEY -u $SSH_USER all -i inventories/hosts.ini -m ping')
+                    withCredentials([
+                        sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER'),
+                        file(credentialsId: 'ansible-vault-pass', variable: 'VAULT_FILE')
+                    ]) {
+                        sh('ansible --private-key $SSH_KEY -u $SSH_USER all --vault-password-file "$VAULT_FILE" -m ping')
                     }
                 }
             }
@@ -26,8 +29,11 @@ pipeline {
         stage('Run') {
             steps {
                 dir('infra/ansible') {
-                    withCredentials([sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
-                        sh('ansible-playbook --private-key $SSH_KEY -u $SSH_USER -i inventories/hosts.ini site.yml')
+                    withCredentials([
+                        sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER'),
+                        file(credentialsId: 'ansible-vault-pass', variable: 'VAULT_FILE')
+                    ]) {
+                        sh('ansible-playbook --private-key $SSH_KEY -u $SSH_USER --vault-password-file "$VAULT_FILE" site.yml')
                     }
                 }
             }

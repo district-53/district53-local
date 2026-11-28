@@ -3,7 +3,6 @@ List selectImage() {
     if (params.db)      { images.add('db') }
     if (params.app)     { images.add('app') }
     if (params.lb)      { images.add('lb') }
-    if (params.jenkins) { images.add('jenkins') }
 
     def baseMissing = sh(script: 'vagrant box list | grep -q "^district53/base "', returnStatus: true) != 0
     if (params.base || (!images.isEmpty() && baseMissing)) {
@@ -22,7 +21,6 @@ pipeline {
         booleanParam(name: 'db', defaultValue: false, description: 'db image')
         booleanParam(name: 'app', defaultValue: false, description: 'app image: app1, app2')
         booleanParam(name: 'lb', defaultValue: false, description: 'lb image')
-        booleanParam(name: 'jenkins', defaultValue: false, description: 'jenkins image')
         choice(name: 'action', choices: ['validate', 'build'], description: 'validate = check templates only, build = build and add boxes')
     }
 
