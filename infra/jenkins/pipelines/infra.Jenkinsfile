@@ -12,9 +12,6 @@ String selectedVms() {
 
 pipeline {
     agent { label 'host' }
-    environment {
-        VAGRANT_DOTFILE_PATH = "${env.HOME}/.vagrant-district53"
-    }
     parameters {
         booleanParam(name: 'db', defaultValue: false, description: 'db VM')
         booleanParam(name: 'consul', defaultValue: false, description: 'consul VM')
