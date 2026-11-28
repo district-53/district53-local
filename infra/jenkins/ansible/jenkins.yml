@@ -113,7 +113,7 @@
         group: jenkins
         mode: "0600"
       loop:
-        - { name: ansible_key,    value: "{{ ansible_ssh_key }}" }
+        - { name: ansible_key, value: "{{ ansible_ssh_key }}" }
         - { name: vault_password, value: "{{ vault_password }}" }
       no_log: true
       notify: Restart Jenkins
