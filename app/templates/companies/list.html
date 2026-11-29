@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import logout_button with context %}
+{% block title %}Companies - Hall of Tourneys{% endblock %}
+
+{% block body %}
+<main class="container my-auto py-5">
+    <div class="card bg-dark border-warning border-2 shadow-lg mx-auto col-12 col-lg-10">
+        <div class="card-header border-warning d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('book.book') }}" class="btn btn-outline-warning btn-sm">← Book</a>
+            <span class="text-warning text-uppercase fw-bold">Companies</span>
+            {{ logout_button('btn-sm') }}
+        </div>
+
+        <div class="card-body p-4">
+            {% include "partials/_flash.html" %}
+
+            <h2 class="h5 text-warning font-title">All companies</h2>
+            <div class="list-group list-group-flush mb-4">
+                {% for company in companies %}
+                    <a href="{{ url_for('companies.company', company_id=company.id) }}"
+                       class="list-group-item list-group-item-action bg-dark text-light border-secondary px-0">
+                        <span class="fw-semibold">{{ company.name }}</span>
+                        {% if company.motto %}
+                            <small class="d-block text-secondary fst-italic">"{{ company.motto }}"</small>
+                        {% endif %}
+                    </a>
+                {% else %}
+                    <p class="text-secondary small mb-0">No companies yet.</p>
+                {% endfor %}
+            </div>
+
+            <h2 class="h5 text-warning font-title">Create a company</h2>
+            <form method="post" action="{{ url_for('companies.create_company') }}" class="row g-2">
+                <div class="col-md-4">
+                    <input name="name" class="form-control bg-dark text-light border-secondary" placeholder="Name" maxlength="64" required>
+                </div>
+                <div class="col-md-6">
+                    <input name="motto" class="form-control bg-dark text-light border-secondary" placeholder="Motto">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-warning w-100">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock %}
