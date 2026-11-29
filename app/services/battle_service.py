@@ -1,8 +1,9 @@
-from errors import ValidationError
+from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
 from models.tournaments import DISCIPLINES
+from models.utils import now
 from repositories import battle_repo, knight_repo, user_repo
-from services import notification_service
+from services import dice, inventory_service, notification_service
 
 
 def can_challenge(viewer, target):
@@ -10,7 +11,7 @@ def can_challenge(viewer, target):
         return False
     if viewer.id == target.id:
         return False
-    if viewer.house_id == target.house_id:
+    if viewer.house_id is not None and viewer.house_id == target.house_id:
         return False
     return not battle_repo.has_pending_between(viewer.id, target.id)
 
@@ -34,11 +35,81 @@ def challenge_knight(challenger, opponent_id, discipline):
         text=f"{challenger.username} challenged you to a {discipline} duel!",
         link=f"/battles/{battle.id}"
     )
+    db.session.commit()
+    return battle
+
+def pending_battle(user, battle_id):
+    battle = battle_repo.get_battle(battle_id)
+    if battle is None:
+        raise NotFound("No such duel")
+    if battle.opponent_id != user.id:
+        raise NotAllowed("You're not challenged knight!")
+    if battle.status != "pending":
+        raise ValidationError("This duel has already finished")
+    return battle
+
+def accept(user, battle_id):
+    battle = pending_battle(user, battle_id)
+    battle.status = "accepted"
+    fight(battle)
+    db.session.commit()
+    return battle
+
+def decline(user, battle_id):
+    battle = pending_battle(user, battle_id)
+    battle.status = "declined"
+    battle.finished_at = now()
     notification_service.create(
-        user_id=challenger.id,
+        user_id=battle.challenger_id,
         kind="challenge",
-        text=f"You challenged {opponent.username} to a {discipline} duel!",
+        text=f"{user.username} declined your {battle.discipline} duel.",
         link=f"/battles/{battle.id}",
     )
     db.session.commit()
-    return battle
+
+def fight(battle):
+    battle_stat = dice.DISCIPLINES_STATS[battle.discipline]
+    challenger_stat = inventory_service.mod_stats(knight_repo.get_knight(battle.challenger_id))[battle_stat]
+    opponent_stat = inventory_service.mod_stats(knight_repo.get_knight(battle.opponent_id))[battle_stat]
+
+    wins = {"challenger": 0, "opponent": 0}
+    round_no = 1
+
+    for result in dice.bo3_battle(challenger_stat, opponent_stat):
+        winner_id = None
+        if result["winner"] == "challenger":
+            winner_id = battle.challenger_id
+            wins["challenger"] += 1
+        elif result["winner"] == "opponent":
+            winner_id = battle.opponent_id
+            wins["opponent"] += 1
+        battle_repo.add_round(battle.id, round_no, result, winner_id)
+        round_no += 1
+
+    battle.winner_id = battle.challenger_id if wins["challenger"] > wins["opponent"] else battle.opponent_id
+    battle.status = "finished"
+    battle.finished_at = now()
+
+    winner = user_repo.get_user(battle.winner_id)
+    for knight_id in (battle.challenger_id, battle.opponent_id):
+        notification_service.create(
+            user_id=knight_id,
+            kind="challenge",
+            text=f"{winner.username} won the {battle.discipline} duel!",
+            link=f"/battles/{battle.id}",
+        )
+
+def battle_page(viewer, battle_id):
+    battle = battle_repo.get_battle(battle_id)
+    if battle is None:
+        raise NotFound("No such duel")
+    challenger = user_repo.get_user(battle.challenger_id)
+    opponent = user_repo.get_user(battle.opponent_id)
+    return {
+        "battle": battle,
+        "challenger": challenger,
+        "opponent": opponent,
+        "stat_name": dice.DISCIPLINES_STATS[battle.discipline],
+        "rounds": battle_repo.get_rounds(battle.id),
+        "can_answer": battle.status == "pending" and viewer.id == battle.opponent_id,
+    }
