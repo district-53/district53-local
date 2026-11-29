@@ -3,7 +3,7 @@ import random
 DISCIPLINES_STATS = {
     "joust": "strength",
     "melee": "constitution",
-    "archery": "dexteriy",
+    "archery": "dexterity",
 }
 
 def ability_modifier(stat: int):
@@ -41,6 +41,8 @@ def d20_round(challenger_stat, opponent_stat) -> dict:
     else:
         winner = None
     return {
+        "challenger_dice": c_roll,
+        "opponent_dice": o_roll,
         "challenger_roll": c_total,
         "opponent_roll": o_total,
         "winner": winner,
@@ -49,7 +51,7 @@ def d20_round(challenger_stat, opponent_stat) -> dict:
 def bo3_battle(challenger_stat, opponent_stat):
     rounds = []
     wins = {"challenger": 0, "opponent": 0}
-    while max(wins.values < 2 and len(rounds) < 10):
+    while max(wins.values()) < 2 and len(rounds) < 10:
         result = d20_round(challenger_stat, opponent_stat)
         rounds.append(result)
         if result["winner"]:

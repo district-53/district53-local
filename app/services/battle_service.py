@@ -75,7 +75,7 @@ def fight(battle):
     wins = {"challenger": 0, "opponent": 0}
     round_no = 1
 
-    for result in dice.roll_duel(challenger_stat, opponent_stat):
+    for result in dice.bo3_battle(challenger_stat, opponent_stat):
         winner_id = None
         if result["winner"] == "challenger":
             winner_id = battle.challenger_id
@@ -83,7 +83,7 @@ def fight(battle):
         elif result["winner"] == "opponent":
             winner_id = battle.opponent_id
             wins["opponent"] += 1
-        battle_repo.add_round(battle.id, round_no, result["challenger_roll"], result["opponent_roll"], winner_id)
+        battle_repo.add_round(battle.id, round_no, result, winner_id)
         round_no += 1
 
     battle.winner_id = battle.challenger_id if wins["challenger"] > wins["opponent"] else battle.opponent_id

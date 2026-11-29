@@ -1,5 +1,17 @@
 {% extends "base.html" %}
 {% from "partials/_macros.html" import portrait, logout_button with context %}
+{% macro roll_cell(total, dice, is_winner) %}
+    <td class="{{ 'text-warning fw-bold' if is_winner }}">
+        {{ total }}
+        {% if dice %}
+            {% set mod = total - dice %}
+            <small class="d-block {{ 'text-success' if dice == 20 else 'text-danger' if dice == 1 else 'text-secondary' }}">
+                🎲 {{ dice }}{% if dice == 20 %} crit!{% elif dice == 1 %} fail{% endif %}
+                {{ '+' if mod >= 0 }}{{ mod }}
+            </small>
+        {% endif %}
+    </td>
+{% endmacro %}
 {% block title %}Duel #{{ battle.id }} - Hall of Tourneys{% endblock %}
 
 {% block body %}
@@ -25,11 +37,6 @@
                     {% if loop.first %}<div class="col-2 h3 text-warning font-title">vs</div>{% endif %}
                 {% endfor %}
             </div>
-
-            <p class="text-center text-secondary mb-4">
-                d20 + {{ stat_name }} modifier · best of 3 · natural 20 wins, natural 1 loses
-            </p>
-
             {% if battle.status == "pending" %}
                 {% if can_answer %}
                     <div class="d-flex justify-content-center gap-2">
@@ -56,8 +63,8 @@
                         {% for r in rounds %}
                             <tr>
                                 <td>{{ r.round_no }}</td>
-                                <td class="{{ 'text-warning fw-bold' if r.winner_id == challenger.id }}">{{ r.challenger_roll }}</td>
-                                <td class="{{ 'text-warning fw-bold' if r.winner_id == opponent.id }}">{{ r.opponent_roll }}</td>
+                                {{ roll_cell(r.challenger_roll, r.challenger_dice, r.winner_id == challenger.id) }}
+                                {{ roll_cell(r.opponent_roll, r.opponent_dice, r.winner_id == opponent.id) }}
                                 <td>
                                     {% if r.winner_id == challenger.id %}{{ challenger.username }}
                                     {% elif r.winner_id == opponent.id %}{{ opponent.username }}

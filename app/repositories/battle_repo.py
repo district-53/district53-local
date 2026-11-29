@@ -29,12 +29,14 @@ def has_pending_between(knight_a_id, knight_b_id):
     return battles > 0
 
 
-def add_round(battle_id, round_no, challenger_roll, opponent_roll, winner_id):
+def add_round(battle_id, round_no, result, winner_id):
     db.session.add(BattleRound(
         battle_id=battle_id,
         round_no=round_no,
-        challenger_roll=challenger_roll,
-        opponent_roll=opponent_roll,
+        challenger_dice=result["challenger_dice"],
+        opponent_dice=result["opponent_dice"],
+        challenger_roll=result["challenger_roll"],
+        opponent_roll=result["opponent_roll"],
         winner_id=winner_id,
     ))
 
