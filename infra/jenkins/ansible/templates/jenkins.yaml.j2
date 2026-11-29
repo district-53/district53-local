@@ -1,11 +1,68 @@
+tool:
+  ansible:
+    installations:
+      - name: "ansible"
+        home: "/usr/bin"
 jenkins:
   systemMessage: "Jenkins is configured by Ansible"
+  numExecutors: 2
   securityRealm:
     local:
       allowsSignup: false
       users:
         - id: "admin"
           password: "{{ jenkins_admin_password }}"
+  nodes:
+    - permanent:
+        name: "host"
+        labelString: "host"
+        remoteFS: 'C:\jenkins-agent'
+        numExecutors: 1
+        launcher:
+          inbound:
+            webSocket: true
+        retentionStrategy: "always"
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "{{ jenkins_url | default('http://192.168.56.30:8080/') }}"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: "ansible-ssh-key"
+              username: "ansible"
+              description: "Ansible SSH key"
+              privateKeySource:
+                directEntry:
+                  privateKey: "${readFile:/var/lib/jenkins/casc_secrets/ansible_key}"
+          - file:
+              scope: GLOBAL
+              id: "ansible-vault-pass"
+              fileName: "vault_password"
+              description: "Ansible Vault password"
+              secretBytes: "${readFileBase64:/var/lib/jenkins/casc_secrets/vault_password}"
+
+jobs:
+  - script: |
+      ['packer', 'infra', 'config'].each { name ->
+        pipelineJob(name) {
+          definition {
+            cpsScm {
+              scm {
+                git {
+                  remote { url('{{ jenkins_repo_url }}') }
+                  branch('*/{{ jenkins_pipelines_branch }}')
+                }
+              }
+              scriptPath('infra/jenkins/pipelines/' + name + '.Jenkinsfile')
+            }
+          }
+        }
+      }

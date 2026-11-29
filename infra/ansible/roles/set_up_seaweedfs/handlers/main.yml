@@ -1,0 +1,6 @@
+---
+- name: Restart seaweedfs
+  systemd:
+    name: seaweedfs
+    state: restarted
+    daemon_reload: true
