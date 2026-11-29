@@ -59,6 +59,32 @@
                     </div>
                 {% endif %}
             </div>
+
+            {% if record %}
+                <hr class="border-warning my-4">
+                <h2 class="h5 text-warning font-title">Battle record</h2>
+                <p class="mb-3">
+                    <span class="text-success fw-bold">{{ record.wins }}</span> wins ·
+                    <span class="text-danger fw-bold">{{ record.losses }}</span> losses
+                </p>
+                <table class="table table-dark table-sm mb-0">
+                    <thead>
+                        <tr><th>Opponent</th><th>Discipline</th><th>Result</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for battle in record.history %}
+                            <tr>
+                                <td>{{ battle.opponent }}</td>
+                                <td class="text-capitalize">{{ battle.discipline }}</td>
+                                <td class="fw-bold {{ 'text-success' if battle.result == 'Win' else 'text-danger' }}">{{ battle.result }}</td>
+                                <td>{{ battle.date.strftime('%Y-%m-%d') if battle.date }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="text-secondary small">No battles yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
         </div>
     </div>
 </main>
