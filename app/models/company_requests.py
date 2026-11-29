@@ -1,7 +1,7 @@
 from extensions import db
 from models.utils import now
 
-REQUEST_STATUS = ("pendind", "accepted", "declined")
+REQUEST_STATUS = ("pending", "accepted", "declined")
 
 class CompanyRequest(db.Model):
     __tablename__ = "company_requests"
