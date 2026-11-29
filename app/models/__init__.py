@@ -1,5 +1,6 @@
 from models.battles import Battle, BattleRound
 from models.companies import Company
+from models.company_requests import CompanyRequest
 from models.equipment import Equipment
 from models.exiles import Exile
 from models.house_requests import HouseRequest
@@ -12,13 +13,13 @@ from models.spy import Spy
 from models.tournaments import Tournament, TournamentEntry
 from models.user import User
 from models.user_ips import IP
-from models.company_requests import CompanyRequest
 
 __all__ = [
     "IP",
     "Battle",
     "BattleRound",
     "Company",
+    "CompanyRequest",
     "Equipment",
     "Exile",
     "House",
@@ -31,5 +32,4 @@ __all__ = [
     "Tournament",
     "TournamentEntry",
     "User",
-    "CompanyRequest",
 ]

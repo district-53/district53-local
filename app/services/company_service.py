@@ -1,4 +1,4 @@
-from errors import NotAllowed, ValidationError, NotFound
+from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
 from models import User
 from repositories import company_repo, notification_repo, user_repo
@@ -30,7 +30,7 @@ def request_to_join(user: User, company_id: int):
     company = company_repo.get_company(company_id)
 
     if company is None:
-        raise ValidationError("Company not found")
+        raise NotFound("Company not found")
     if knight.company_id is not None:
         raise ValidationError("Leave your company first")
     if company_repo.get_pending_request(knight.user_id) is not None:

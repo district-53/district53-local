@@ -1,7 +1,8 @@
 from extensions import db
 from models import Company, CompanyRequest, Knight
-from sqlalchemy import select
 from models.utils import now
+from sqlalchemy import select
+
 
 def list_companies():
     return db.session.scalars(select(Company).order_by(Company.name)).all()
