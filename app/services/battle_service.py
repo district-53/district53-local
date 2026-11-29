@@ -1,9 +1,9 @@
-from errors import ValidationError, NotFound, NotAllowed
+from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
 from models.tournaments import DISCIPLINES
 from models.utils import now
 from repositories import battle_repo, knight_repo, user_repo
-from services import notification_service, dice, inventory_service
+from services import dice, inventory_service, notification_service
 
 
 def can_challenge(viewer, target):

@@ -3,7 +3,6 @@ from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from services import battle_service
 
-
 battle_bp = Blueprint("battle", __name__)
 
 

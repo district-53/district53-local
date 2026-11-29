@@ -26,14 +26,14 @@ def d20_round(challenger_stat, opponent_stat) -> dict:
     o_roll = d20_roll(o_advantage)
     c_total = c_roll + ability_modifier(challenger_stat)
     o_total = o_roll + ability_modifier(opponent_stat)
-    if c_roll == 20 and o_roll != 20:
+    
+    challenger_crit = (c_roll == 20 and o_roll != 20) or (o_roll == 1 and c_roll != 1)
+    opponent_crit = (o_roll == 20 and c_roll != 20) or (c_roll == 1 and o_roll != 1)
+
+    if challenger_crit:
         winner = "challenger"
-    elif o_roll == 20 and c_roll != 20:
+    elif opponent_crit:
         winner = "opponent"
-    elif c_roll == 1 and o_roll != 1:
-        winner = "opponent"
-    elif o_roll == 1 and c_roll != 1:
-        winner = "challenger"
     elif c_total > o_total:
         winner = "challenger"
     elif o_total > c_total:
