@@ -1,6 +1,6 @@
 from extensions import db
-from models.tournaments import Tournament
-from sqlalchemy import select
+from models.tournaments import Tournament, TournamentEntry
+from sqlalchemy import func, select
 
 
 def get_tournament(tournament_id):
@@ -9,3 +9,34 @@ def get_tournament(tournament_id):
 
 def list_tournaments():
     return db.session.scalars(select(Tournament).order_by(Tournament.starts_at)).all()
+
+
+def create_tournament(name, discipline, host_house_id, created_by, starts_at):
+    tournament = Tournament(
+        name=name,
+        discipline=discipline,
+        host_house_id=host_house_id,
+        created_by=created_by,
+        starts_at=starts_at,
+    )
+    db.session.add(tournament)
+    db.session.flush()
+    return tournament
+
+
+def add_tournament_entry(tournament_id, knight_id):
+    entry = TournamentEntry(
+        tournament_id=tournament_id,
+        knight_id=knight_id,
+    )
+    db.session.add(entry)
+    db.session.flush()
+    return entry
+
+
+def list_participant_ids(tournament_id):
+    return db.session.scalars(select(TournamentEntry.knight_id).where(TournamentEntry.tournament_id == tournament_id)).all()
+
+
+def count_entries(tournament_id):
+    return db.session.scalar(select(func.count(TournamentEntry.id)).where(TournamentEntry.tournament_id == tournament_id))

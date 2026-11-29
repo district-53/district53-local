@@ -1,5 +1,7 @@
-from flask import Blueprint, render_template
-from flask_login import login_required
+from errors import ValidationError
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+from models.tournaments import DISCIPLINES
 from services import tournament_service
 
 tournaments_bp = Blueprint("tournaments", __name__)
@@ -7,5 +9,36 @@ tournaments_bp = Blueprint("tournaments", __name__)
 @tournaments_bp.route("/tournaments")
 @login_required
 def list_tournaments():
-    items = tournament_service.get_tournaments()
-    return render_template("tournaments/tournaments.html", tournaments=items)
+    items = tournament_service.get_tournaments(current_user)
+    return render_template("tournaments/tournaments.html", tournaments=items, disciplines=DISCIPLINES)
+
+
+
+@tournaments_bp.route("/tournaments/create", methods=["POST"])
+@login_required
+def create_tournament():
+    name = request.form.get("name", "").strip()
+    discipline = request.form.get("discipline", "")
+    starts_at = request.form.get("starts_at", "")
+
+    try:
+        tournament_service.create_tournament(current_user.id, name, discipline, starts_at)
+        flash("Tournament created!", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+
+    return redirect(url_for("tournaments.list_tournaments"))
+
+
+
+
+@tournaments_bp.route("/tournaments/<int:tournament_id>/join", methods=["POST"])
+@login_required
+def join_tournament(tournament_id):
+    try:
+        tournament_service.join_tournament(current_user.id, tournament_id)
+        flash("You have joined the tournament!", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+
+    return redirect(url_for("tournaments.list_tournaments"))
