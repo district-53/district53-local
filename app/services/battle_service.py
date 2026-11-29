@@ -109,7 +109,7 @@ def battle_page(viewer, battle_id):
         "battle": battle,
         "challenger": challenger,
         "opponent": opponent,
-        "stat_name": dice.DISCIPLINE_STATS[battle.discipline],
+        "stat_name": dice.DISCIPLINES_STATS[battle.discipline],
         "rounds": battle_repo.get_rounds(battle.id),
         "can_answer": battle.status == "pending" and viewer.id == battle.opponent_id,
     }
