@@ -1,17 +1,73 @@
 {% extends "base.html" %}
-{% block title %}Duel #{{ battle.id }}{% endblock %}
+{% from "partials/_macros.html" import portrait, logout_button with context %}
+{% block title %}Duel #{{ battle.id }} - Hall of Tourneys{% endblock %}
 
 {% block body %}
-<main class="container py-5 text-center font-manuscript">
-    <div class="card bg-dark text-light border-warning mx-auto" style="max-width: 500px;">
-        <div class="card-body">
-            <h1 class="h3 text-warning font-title mb-3">
-                {{ challenger.username }} vs {{ opponent.username }}
-            </h1>
-            <p class="mb-1"><strong>Discipline:</strong> {{ battle.discipline | capitalize }}</p>
-            <p class="mb-3"><strong>Status:</strong> {{ battle.status }}</p>
-            <p class="text-secondary fst-italic">Battle arena coming soon...</p>
-            <a href="{{ url_for('notifications.inbox') }}" class="btn btn-outline-warning btn-sm">Back to Inbox</a>
+<main class="container my-auto py-5">
+    <div class="card bg-dark text-light border-warning border-2 shadow-lg mx-auto col-12 col-lg-8">
+        <div class="card-header border-warning d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('notifications.inbox') }}" class="btn btn-outline-warning btn-sm">← Inbox</a>
+            <span class="text-warning text-uppercase fw-bold">{{ battle.discipline }} duel</span>
+            {{ logout_button('btn-sm') }}
+        </div>
+
+        <div class="card-body p-4">
+            {% include "partials/_flash.html" %}
+
+            <div class="row align-items-center text-center mb-4">
+                {% for knight in (challenger, opponent) %}
+                    <div class="col-5">
+                        {{ portrait(knight, 'w-75') }}
+                        <h2 class="h5 font-title mb-0 {{ 'text-warning' if battle.winner_id == knight.id }}">
+                            {{ knight.username }}{% if battle.winner_id == knight.id %} 🏆{% endif %}
+                        </h2>
+                    </div>
+                    {% if loop.first %}<div class="col-2 h3 text-warning font-title">vs</div>{% endif %}
+                {% endfor %}
+            </div>
+
+            <p class="text-center text-secondary mb-4">
+                d20 + {{ stat_name }} modifier · best of 3 · natural 20 wins, natural 1 loses
+            </p>
+
+            {% if battle.status == "pending" %}
+                {% if can_answer %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <form method="post" action="{{ url_for('battle.accept', battle_id=battle.id) }}" class="m-0">
+                            <button type="submit" class="btn btn-warning">Accept and fight</button>
+                        </form>
+                        <form method="post" action="{{ url_for('battle.decline', battle_id=battle.id) }}" class="m-0">
+                            <button type="submit" class="btn btn-outline-secondary">Decline</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <p class="text-center fst-italic">Waiting for {{ opponent.username }} to answer...</p>
+                {% endif %}
+            {% elif battle.status == "declined" %}
+                <p class="text-center fst-italic text-secondary">{{ opponent.username }} declined the duel.</p>
+            {% endif %}
+
+            {% if rounds %}
+                <table class="table table-dark table-sm text-center align-middle mb-0">
+                    <thead>
+                        <tr><th>Round</th><th>{{ challenger.username }}</th><th>{{ opponent.username }}</th><th>Winner</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rounds %}
+                            <tr>
+                                <td>{{ r.round_no }}</td>
+                                <td class="{{ 'text-warning fw-bold' if r.winner_id == challenger.id }}">{{ r.challenger_roll }}</td>
+                                <td class="{{ 'text-warning fw-bold' if r.winner_id == opponent.id }}">{{ r.opponent_roll }}</td>
+                                <td>
+                                    {% if r.winner_id == challenger.id %}{{ challenger.username }}
+                                    {% elif r.winner_id == opponent.id %}{{ opponent.username }}
+                                    {% else %}<span class="text-secondary">tie, re-roll</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
         </div>
     </div>
 </main>

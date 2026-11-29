@@ -1,5 +1,5 @@
 from extensions import db
-from models.battles import Battle
+from models.battles import Battle, BattleRound
 from sqlalchemy import func, select
 
 
@@ -27,3 +27,19 @@ def has_pending_between(knight_a_id, knight_b_id):
         )
     )
     return battles > 0
+
+
+def add_round(battle_id, round_no, challenger_roll, opponent_roll, winner_id):
+    db.session.add(BattleRound(
+        battle_id=battle_id,
+        round_no=round_no,
+        challenger_roll=challenger_roll,
+        opponent_roll=opponent_roll,
+        winner_id=winner_id,
+    ))
+
+
+def get_rounds(battle_id):
+    return db.session.scalars(
+        select(BattleRound).where(BattleRound.battle_id == battle_id).order_by(BattleRound.round_no)
+    ).all()
