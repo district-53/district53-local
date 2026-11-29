@@ -13,3 +13,22 @@
 .book-pages {
     height: 620px;
 }
+
+.house-banner {
+    min-height: 120px;
+}
+
+.house-sigil-frame {
+    width: 110px;
+    height: 110px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.house-sigil-bg {
+    width: 80%;
+    height: 80%;
+    object-fit: cover;
+    opacity: 0.22;
+    pointer-events: none;
+}
