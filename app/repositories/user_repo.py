@@ -34,10 +34,12 @@ def email_taken(email: str) -> bool:
     return db.session.scalar(select(User.id).where(User.email == email)) is not None
 
 
-def list_users(role=None, house_id=None):
+def list_users(role=None, house_id=None, freelancers=False):
     """For sidebar"""
     query = select(User.id, User.username).where(User.role == role, User.is_exiled.is_(False))
-    if house_id is not None:
+    if freelancers:
+        query = query.where(User.house_id.is_(None))
+    elif house_id is not None:
         query = query.where(User.house_id == house_id)
     return db.session.execute(query.order_by(User.username)).all()
 
