@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { label 'built-in' }
     environment {
         ANSIBLE_HOST_KEY_CHECKING = 'False'
     }
@@ -8,7 +8,12 @@ pipeline {
         stage('Syntax') {
             steps {
                 dir('infra/ansible') {
-                    sh('ansible-playbook --syntax-check -i inventories/hosts.ini site.yml')
+                    ansiblePlaybook(
+                        installation: 'ansible',
+                        playbook: 'site.yml',
+                        vaultCredentialsId: 'ansible-vault-pass',
+                        extras: '--syntax-check'
+                    )
                 }
             }
         }
@@ -16,9 +21,13 @@ pipeline {
         stage('Ping') {
             steps {
                 dir('infra/ansible') {
-                    withCredentials([sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
-                        sh('ansible --private-key $SSH_KEY -u $SSH_USER all -i inventories/hosts.ini -m ping')
-                    }
+                    ansibleAdhoc(
+                        installation: 'ansible',
+                        hosts: 'all',
+                        module: 'ping',
+                        credentialsId: 'ansible-ssh-key',
+                        vaultCredentialsId: 'ansible-vault-pass'
+                    )
                 }
             }
         }
@@ -26,9 +35,12 @@ pipeline {
         stage('Run') {
             steps {
                 dir('infra/ansible') {
-                    withCredentials([sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
-                        sh('ansible-playbook --private-key $SSH_KEY -u $SSH_USER -i inventories/hosts.ini site.yml')
-                    }
+                    ansiblePlaybook(
+                        installation: 'ansible',
+                        playbook: 'site.yml',
+                        credentialsId: 'ansible-ssh-key',
+                        vaultCredentialsId: 'ansible-vault-pass'
+                    )
                 }
             }
         }

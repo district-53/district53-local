@@ -71,3 +71,6 @@ def search_people(text, limit=10):
         .limit(limit)
     )
     return db.session.scalars(query).all()
+
+def list_all_user_ids():
+    return db.session.scalars(select(User.id).where(User.is_exiled.is_(False))).all()

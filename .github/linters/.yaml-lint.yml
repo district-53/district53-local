@@ -3,6 +3,7 @@ extends: default
 
 ignore: |
   **/infra/jenkins/ansible/
+  **/vault.yml
 
 rules:
   line-length:

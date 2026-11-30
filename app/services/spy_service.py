@@ -27,6 +27,13 @@ def can_see_stats(viewer: User, knight: Knight, target_house_id) -> bool:
     if viewer.role == "knight":
         if target_house_id == viewer.house_id and viewer.house_id is not None:
             return True
+        viewer_knight = knight_repo.get_knight(viewer.id)
+        if (
+            viewer_knight is not None
+            and viewer_knight.company_id is not None
+            and viewer_knight.company_id == knight.company_id
+        ):
+            return True
         return gossip_repo.is_revealed(viewer.id, knight.user_id)
     return False
 

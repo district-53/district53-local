@@ -32,6 +32,8 @@ class BattleRound(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     battle_id = db.Column(db.Integer, db.ForeignKey("battles.id"), nullable=False)
     round_no = db.Column(db.Integer, nullable=False)
+    challenger_dice = db.Column(db.Integer)
+    opponent_dice = db.Column(db.Integer)
     challenger_roll = db.Column(db.Integer, nullable=False)
     opponent_roll = db.Column(db.Integer, nullable=False)
     winner_id = db.Column(db.Integer, db.ForeignKey("knights.user_id"))

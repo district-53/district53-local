@@ -2,8 +2,10 @@ configuration-as-code
 git
 workflow-aggregator
 credentials
+credentials-binding
 ssh-credentials
 plain-credentials
 ssh-agent
 ws-cleanup
 job-dsl
+ansible

@@ -91,6 +91,7 @@
                 <a href="{{ url_for('armory.armory') }}" class="btn btn-outline-warning" title="Armory">⚔</a>
             {% endif %}
             <a href="{{ url_for('tournaments.list_tournaments') }}" class="btn btn-outline-warning" title="Tournaments">🏆</a>
+            <a href="{{ url_for('companies.list_companies') }}" class="btn btn-outline-warning" title="Companies">🛡️</a>
             <a href="{{ url_for('profile.view_profile', user_id=current_user.id) }}" class="btn btn-outline-warning" title="My profile">👤</a>
             {{ logout_button() }}
         </div>

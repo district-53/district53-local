@@ -1,0 +1,8 @@
+---
+postgres_version: 18
+db_name: "hall"
+db_user: "hall_app"
+db_listen: "192.168.56.11"
+app_ips:
+  - "192.168.56.13"
+  - "192.168.56.14"
