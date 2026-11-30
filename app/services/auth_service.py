@@ -4,6 +4,7 @@ from models import House, Knight, User
 from models.user import ROLES
 from repositories import exile_repo, house_repo, picture_repo, user_repo
 from services.exile_service import hash_ip
+from services import house_request_service
 
 
 def reg (*, role, username, email, password, house_id, is_new_house, name, motto, sigil, stats, photo, ip) -> User:
@@ -38,6 +39,11 @@ def reg (*, role, username, email, password, house_id, is_new_house, name, motto
     if role != "knight":
         stats = None
 
+    requested_house_id = None
+    if role == "knight":
+        requested_house_id = house_id
+        house_id = None
+
     house = None
     picture = None
     try:
@@ -52,6 +58,8 @@ def reg (*, role, username, email, password, house_id, is_new_house, name, motto
             picture.uploaded_by = user.id
         if house is not None:
             house.created_by = user.id
+        if requested_house_id is not None:
+            house_request_service.create_request(user, requested_house_id)
         exile_repo.record_ip(user.id, hash_ip(ip))
         db.session.commit()
     except Exception:

@@ -1,6 +1,8 @@
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from services import exile_service
+from services import exile_service, house_request_service
+from repositories import exile_repo
+
 
 exile_bp = Blueprint("exile", __name__)
 
@@ -12,6 +14,8 @@ def check_exile():
 
     user = current_user if current_user.is_authenticated else None
 
+    house_request_service.expire_for_user(user)
+
     if exile_service.is_exiled(user, exile_service.hash_ip(request.remote_addr or "")):
         return redirect(url_for("exile.exile"))
     return None
@@ -19,7 +23,7 @@ def check_exile():
 @exile_bp.route("/exile", methods=["GET"])
 def exile():
     return render_template("exile/exile.html")
-    
+
 
 
 @exile_bp.route("/exile/<int:target_id>", methods=["POST"])

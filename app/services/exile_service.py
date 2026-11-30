@@ -26,9 +26,11 @@ def to_exile(target_id: int, exiled_by: User):
     exile_repo.create_exile_record(user_id=target_id, exiled_by=exiled_by.id)
     db.session.commit()
 
+def send_to_wall(user: User, exiled_by: int | None):
+    user.is_exiled = True
+    exile_repo.create_exile_record(user_id=user.id, exiled_by=exiled_by)
 
 def is_exiled(user, ip_hash: str) -> bool:
     if user is not None and user.is_exiled:
         return True
     return bool(current_app.config["EXILE_SWITCH"] and exile_repo.is_ip_blocked(ip_hash))
-

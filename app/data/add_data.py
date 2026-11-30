@@ -1,10 +1,12 @@
 from pathlib import Path
-
+from datetime import timedelta
 from errors import DomainError
 from extensions import db
 from models import House, Item
+from models.utils import now
 from repositories import user_repo
 from repositories.picture_repo import save_picture
+from services import house_request_service
 from sqlalchemy import select
 from werkzeug.datastructures import FileStorage
 
@@ -38,6 +40,12 @@ NOBLES = [
     ("Olenna Tyrell",    "Tyrell",  "olenna_tyrell.png"),
 ]
 
+FREELANCERS = [
+    ("Peter Claffey",    "Stark",     (70, 72, 74), "peter_claffey.png", 1),
+    ("Arlan Pennytree",  "Stark",     (60, 58, 66), None,                25),
+    ("Lyonel Bracken",   "Lannister", (77, 61, 70), None,                20),
+]
+
 ITEMS = [
     ("Longsword",            "weapon",  5,  -1,  -1),
     ("Valyrian Steel Sword", "weapon",  7,   7, -10),
@@ -58,6 +66,7 @@ PORTRAITS_DIR = Path(__file__).resolve().parent / "portraits"
 PORTRAITS = {
     **{username: photo for username, _, _, _, photo in KNIGHTS if photo},
     **{username: photo for username, _, photo in NOBLES if photo},
+    **{username: photo for username, _, _, photo, _ in FREELANCERS if photo},
 }
 
 def add_houses():
@@ -93,6 +102,23 @@ def add_people():
             role="noble",
             house_id=houses[house_name],
         )
+    db.session.commit()
+
+def add_freelancers():
+    houses = {house.name: house.id for house in db.session.scalars(select(House))}
+
+    for username, house_name, (strength, dexterity, constitution), _photo, hours_ago in FREELANCERS:
+        if user_repo.username_taken(username):
+            continue
+        user = user_repo.create_user(
+            username=username,
+            email=username.lower().replace(" ", "_") + "@example.com",
+            password=username.split()[-1].lower(),
+            role="knight",
+            house_id=None,
+            stats={"strength": strength, "dexterity": dexterity, "constitution": constitution},
+        )
+        house_request_service.create_request(user, houses[house_name], created_at=now() - timedelta(hours=hours_ago))
     db.session.commit()
 
 def add_items():
@@ -155,7 +181,7 @@ def add_item_images():
 def seed():
     add_houses()
     add_people()
+    add_freelancers()
     add_items()
     add_portraits()
     add_item_images()
-

@@ -4,7 +4,7 @@ from repositories import house_repo, knight_repo, user_repo
 from services.battle_service import can_challenge
 from services.exile_service import can_exile
 from services.spy_service import can_reveal, can_see_stats
-
+from services import house_request_service
 
 def build_page(viewer: User, person: User):
     """One page look"""
@@ -25,6 +25,9 @@ def build_page(viewer: User, person: User):
 
 def build_book(viewer: User, kind: str, house: int, spread, focus):
     """Book and sidebar look"""
+    if kind == "knight":
+            house_request_service.expire_overdue()
+
     names = user_repo.list_users(kind, house or None)
     ids = [row.id for row in names]
 

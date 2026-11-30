@@ -14,6 +14,7 @@ from routes.notification_routes import notifications_bp
 from routes.picture_routes import picture_bp
 from routes.profile_routes import profile_bp
 from routes.tournament_routes import tournaments_bp
+from routes.house_request_routes import house_requests_bp
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 
@@ -38,10 +39,11 @@ def create_app():
     app.register_blueprint(battle_bp)
     app.register_blueprint(inventory_bp)
     app.register_blueprint(tournaments_bp)
-    
+    app.register_blueprint(house_requests_bp)
+
     register_error_handlers(app)
     command_reg(app)
-    
+
     app.jinja_env.globals["STAT_NAMES"] = STAT_NAMES
-    
+
     return app
