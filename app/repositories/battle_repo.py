@@ -3,11 +3,12 @@ from models.battles import Battle, BattleRound
 from sqlalchemy import func, select
 
 
-def create_battle(challenger_id, opponent_id, discipline):
+def create_battle(challenger_id, opponent_id, discipline, tournament_id=None):
     battle = Battle(
         challenger_id=challenger_id,
         opponent_id=opponent_id,
         discipline=discipline,
+        tournament_id=tournament_id
     )
     db.session.add(battle)
     db.session.flush()
@@ -16,6 +17,11 @@ def create_battle(challenger_id, opponent_id, discipline):
 
 def get_battle(battle_id):
     return db.session.get(Battle, battle_id)
+
+def list_tournament_battles(tournament_id):
+    return db.session.scalars(
+        select(Battle).where(Battle.tournament_id == tournament_id).order_by(Battle.id)
+    ).all()
 
 
 def has_pending_between(knight_a_id, knight_b_id):

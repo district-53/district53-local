@@ -42,3 +42,10 @@ def join_tournament(tournament_id):
         flash(str(err), "error")
 
     return redirect(url_for("tournaments.list_tournaments"))
+
+
+@tournaments_bp.route("/tournaments/<int:tournament_id>")
+@login_required
+def view_tournament(tournament_id):
+    page = tournament_service.get_tournament_page(tournament_id)
+    return render_template("tournaments/tournament_detail.html", **page)

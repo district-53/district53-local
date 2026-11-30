@@ -29,12 +29,19 @@
                                             <span class="badge bg-dark text-warning text-uppercase">
                                                 {{ t.discipline }}
                                             </span>
+                                            <span class="badge {{ 'text-bg-success' if t.status == 'open' else ('text-bg-danger' if t.status == 'cancelled' else 'text-bg-secondary') }} text-uppercase">
+                                                {{ t.status }}
+                                            </span>
                                             <small class="text-body-secondary">
                                                 {{ t.starts_at.strftime('%d %b %Y, %H:%M') }}
                                                 {% if item.host_house %} · House {{ item.host_house.name }}{% endif %}
                                             </small>
                                         </div>
-                                        <h5 class="mb-0 fw-bold font-title">{{ t.name }}</h5>
+                                        <h5 class="mb-0 fw-bold font-title">
+                                            <a href="{{ url_for('tournaments.view_tournament', tournament_id=t.id) }}" class="text-dark text-decoration-none">
+                                                {{ t.name }}
+                                            </a>
+                                        </h5>
                                     </div>
 
                                     <div class="d-flex align-items-center gap-3 ms-3">
