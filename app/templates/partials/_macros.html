@@ -9,6 +9,15 @@
     </div>
 {% endmacro %}
 
+{% macro sigil(house) %}
+    {% if house and house.sigil_id %}
+        <img class="rounded-3 border border-2 border-warning object-fit-contain my-1"
+             style="width: 64px; height: 64px;"
+             src="{{ url_for('pictures.get_picture', picture_id=house.sigil_id) }}"
+             alt="{{ house.name }} sigil">
+    {% endif %}
+{% endmacro %}
+
 {% macro stats_block(card) %}
     {% if card.knight %}
         <h3 class="h6 text-uppercase text-center border-top border-warning pt-3">
