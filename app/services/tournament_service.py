@@ -1,12 +1,18 @@
+import random
 from datetime import UTC, datetime
 
 from errors import NotFound, ValidationError
 from extensions import db
 from models.tournaments import DISCIPLINES
-from repositories import house_repo, knight_repo, tournament_repo, user_repo, battle_repo
-from services import notification_service, battle_service
-import random
 from models.utils import now
+from repositories import (
+    battle_repo,
+    house_repo,
+    knight_repo,
+    tournament_repo,
+    user_repo,
+)
+from services import battle_service, notification_service
 
 MAX_PARTICIPANTS = 4
 
