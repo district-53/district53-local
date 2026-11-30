@@ -39,7 +39,7 @@
                                 {{ tournament.discipline }}
                             </span>
                             <small class="text-body-secondary">
-                                {{ tournament.starts_at.strftime('%d %b %Y, %H:%M') }}
+                                {{ tournament.starts_at | kyiv_time }}
                                 {% if host_house %} · House {{ host_house.name }}{% endif %}
                             </small>
                         </div>

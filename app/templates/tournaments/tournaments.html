@@ -23,17 +23,14 @@
                                 <div class="list-group-item px-2 py-3 bg-transparent text-dark border-warning d-flex align-items-center justify-content-between">
                                     <div>
                                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                            <span class="badge {{ 'text-bg-success' if t.status == 'open' else ('text-bg-warning' if t.status == 'running' else 'text-bg-secondary') }} text-uppercase">
+                                            <span class="badge {{ 'text-bg-success' if t.status == 'open' else ('text-bg-warning' if t.status == 'running' else ('text-bg-danger' if t.status == 'cancelled' else 'text-bg-secondary')) }} text-uppercase">
                                                 {{ t.status }}
                                             </span>
                                             <span class="badge bg-dark text-warning text-uppercase">
                                                 {{ t.discipline }}
                                             </span>
-                                            <span class="badge {{ 'text-bg-success' if t.status == 'open' else ('text-bg-danger' if t.status == 'cancelled' else 'text-bg-secondary') }} text-uppercase">
-                                                {{ t.status }}
-                                            </span>
                                             <small class="text-body-secondary">
-                                                {{ t.starts_at.strftime('%d %b %Y, %H:%M') }}
+                                                {{ t.starts_at | kyiv_time }}
                                                 {% if item.host_house %} · House {{ item.host_house.name }}{% endif %}
                                             </small>
                                         </div>
@@ -78,7 +75,7 @@
 
                             <form method="post" action="{{ url_for('tournaments.create_tournament') }}" class="card bg-transparent border-warning p-3 mt-3">
                                 <div class="row g-3">
-                                    <div class="col-12 col-md-5">
+                                    <div class="col-12 col-md-4">
                                         <label for="tournament-name" class="form-label small text-uppercase text-body-secondary mb-1">Name</label>
                                         <input type="text" id="tournament-name" name="name" class="form-control" placeholder="Grand Tourney of Summerhall" maxlength="100" required>
                                     </div>
@@ -92,9 +89,23 @@
                                         </select>
                                     </div>
 
-                                    <div class="col-12 col-md-4">
-                                        <label for="tournament-starts-at" class="form-label small text-uppercase text-body-secondary mb-1">Date &amp; time (UTC)</label>
-                                        <input type="datetime-local" id="tournament-starts-at" name="starts_at" class="form-control" required>
+                                    <div class="col-12 col-md-5">
+                                        <label for="tournament-starts-date" class="form-label small text-uppercase text-body-secondary mb-1">Date &amp; time (Kyiv time)</label>
+                                        <div class="input-group">
+                                            <input type="date" id="tournament-starts-date" name="starts_date" class="form-control" required>
+                                            <select name="starts_hour" aria-label="Hour" class="form-select" style="max-width: 75px;" required>
+                                                {% for h in range(24) %}
+                                                    {% set hh = '%02d' % h %}
+                                                    <option value="{{ hh }}">{{ hh }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <select name="starts_minute" aria-label="Minute" class="form-select" style="max-width: 75px;" required>
+                                                {% for m in range(60) %}
+                                                    {% set mm = '%02d' % m %}
+                                                    <option value="{{ mm }}">{{ mm }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
                                     </div>
 
                                     <div class="col-12 text-end">

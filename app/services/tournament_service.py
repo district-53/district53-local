@@ -1,5 +1,6 @@
 import random
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 from errors import NotFound, ValidationError
 from extensions import db
@@ -194,7 +195,7 @@ def validate_date(date_text):
     except (ValueError, TypeError):
         raise ValidationError("Incorrect date format")
 
-    starts_at = starts_at.replace(tzinfo=UTC)
+    starts_at = starts_at.replace(tzinfo=ZoneInfo("Europe/Kyiv")).astimezone(UTC)
 
     now = datetime.now(UTC)
     if starts_at <= now:
