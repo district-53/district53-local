@@ -51,3 +51,34 @@ def get_rounds(battle_id):
     return db.session.scalars(
         select(BattleRound).where(BattleRound.battle_id == battle_id).order_by(BattleRound.round_no)
     ).all()
+
+def _with_knight(knight_id):
+    return (Battle.challenger_id == knight_id) | (Battle.opponent_id == knight_id)
+
+
+def count_wins(knight_id):
+    return db.session.scalar(
+        select(func.count(Battle.id)).where(
+            Battle.status == "finished",
+            Battle.winner_id == knight_id,
+        )
+    )
+
+
+def count_losses(knight_id):
+    return db.session.scalar(
+        select(func.count(Battle.id)).where(
+            Battle.status == "finished",
+            _with_knight(knight_id),
+            Battle.winner_id != knight_id,
+        )
+    )
+
+
+def last_battles(knight_id, limit=10):
+    return db.session.scalars(
+        select(Battle)
+        .where(Battle.status == "finished", _with_knight(knight_id))
+        .order_by(Battle.finished_at.desc())
+        .limit(limit)
+    ).all()

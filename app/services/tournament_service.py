@@ -51,6 +51,7 @@ def get_tournaments(user):
         can_join = (
             user is not None
             and user.role == "knight"
+            and user.house_id is not None
             and not user.is_exiled
             and tournament.status == "open"
             and not is_joined
@@ -108,7 +109,7 @@ def join_tournament(user_id, tournament_id):
 
     if user is None or user.role != "knight" or user.is_exiled or knight_repo.get_knight(user.id) is None:
         raise ValidationError("Only an active knight can join a tournament")
-    
+
     if tournament is None:
         raise ValidationError("Tournament not found")
 

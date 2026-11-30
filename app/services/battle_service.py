@@ -13,6 +13,8 @@ def can_challenge(viewer, target):
         return False
     if viewer.house_id is not None and viewer.house_id == target.house_id:
         return False
+    if viewer.house_id is None or target.house_id is None:
+        return False
     return not battle_repo.has_pending_between(viewer.id, target.id)
 
 
@@ -23,7 +25,7 @@ def challenge_knight(challenger, opponent_id, discipline):
     opponent = user_repo.get_user(opponent_id)
     if (opponent is None or knight_repo.get_knight(challenger.id) is None or knight_repo.get_knight(opponent.id) is None or not can_challenge(challenger, opponent)):
         raise ValidationError("You cannot challenge this knight")
-    
+
     battle = battle_repo.create_battle(
         challenger_id=challenger.id,
         opponent_id=opponent.id,

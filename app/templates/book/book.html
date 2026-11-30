@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import portrait, stats_block, logout_button with context %}
+{% from "partials/_macros.html" import portrait, sigil, stats_block, logout_button with context %}
 {% set title = 'Book of Knights' if kind == 'knight' else 'Book of Nobles' %}
 {% block title %}{{ title }}{% endblock %}
 
@@ -13,10 +13,21 @@
         {% if card %}
             <div class="text-center">
                 {{ portrait(card.person) }}
-                <h2 class="h4 font-title mb-1">{{ card.person.username }}</h2>
                 {% if card.house %}
-                    <p class="mb-0">House {{ card.house.name }}</p>
-                    <p class="fst-italic text-body-secondary">"{{ card.house.motto }}"</p>
+                    <div class="house-banner position-relative d-flex flex-column justify-content-center align-items-center my-2 py-2">
+                        {% if card.house.sigil_id %}
+                            <img src="{{ url_for('pictures.get_picture', picture_id=card.house.sigil_id) }}"
+                                 alt="{{ card.house.name }} sigil"
+                                 class="house-sigil-bg rounded-3 border border-3 border-warning position-absolute top-50 start-50 translate-middle">
+                        {% endif %}
+                        <h2 class="position-relative h4 font-title mb-1">{{ card.person.username }}</h2>
+                        <p class="position-relative fw-bold mb-1">House {{ card.house.name }}</p>
+                        {% if card.house.motto %}
+                            <p class="position-relative fst-italic text-body-secondary mb-0">"{{ card.house.motto }}"</p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <h2 class="h4 font-title mb-1">{{ card.person.username }}</h2>
                 {% endif %}
             </div>
 
@@ -84,6 +95,7 @@
                 <a href="{{ url_for('armory.armory') }}" class="btn btn-outline-warning" title="Armory">⚔</a>
             {% endif %}
             <a href="{{ url_for('tournaments.list_tournaments') }}" class="btn btn-outline-warning" title="Tournaments">🏆</a>
+            <a href="{{ url_for('companies.list_companies') }}" class="btn btn-outline-warning" title="Companies">🛡️</a>
             <a href="{{ url_for('profile.view_profile', user_id=current_user.id) }}" class="btn btn-outline-warning" title="My profile">👤</a>
             {{ logout_button() }}
         </div>
@@ -123,10 +135,10 @@
     </div>
 </div>
 
-<main class="container py-4 flex-grow-1">
+<main class="container py-3 flex-grow-1 d-flex flex-column book-main">
     {% include "partials/_flash.html" %}
 
-    <div class="book-wrap mx-auto">
+    <div class="book-wrap mx-auto d-flex flex-column flex-grow-1">
         <ul class="nav nav-tabs border-warning font-manuscript">
             <li class="nav-item">
                 <a href="{{ url_for('book.book', kind=kind, house=0) }}" class="nav-link {{ 'active bg-warning text-dark border-warning fw-bold' if house == 0 else 'link-warning' }}">All</a>
@@ -138,7 +150,7 @@
             {% endfor %}
         </ul>
 
-        <div class="card border-warning border-2 border-top-0 rounded-top-0 shadow-lg font-manuscript fs-5" data-bs-theme="light">
+        <div class="card flex-grow-1 border-warning border-2 border-top-0 rounded-top-0 shadow-lg font-manuscript fs-5" data-bs-theme="light">
             <div class="row g-0 book-pages bg-warning-subtle text-dark rounded-bottom">
                 {% if left %}
                     {{ book_page(left, 'border-end border-warning') }}

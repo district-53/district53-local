@@ -1,5 +1,6 @@
 from models.battles import Battle, BattleRound
 from models.companies import Company
+from models.company_requests import CompanyRequest
 from models.equipment import Equipment
 from models.exiles import Exile
 from models.house_requests import HouseRequest
@@ -18,6 +19,7 @@ __all__ = [
     "Battle",
     "BattleRound",
     "Company",
+    "CompanyRequest",
     "Equipment",
     "Exile",
     "House",

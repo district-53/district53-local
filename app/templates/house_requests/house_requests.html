@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import portrait, logout_button with context %}
+{% block title %}Oath requests - Hall of Tourneys{% endblock %}
+{% block body %}
+<main class="container my-auto py-5">
+    <div class="card bg-dark border-warning border-2 shadow-lg mx-auto col-12 col-lg-9">
+        <div class="card-header border-warning d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('book.book') }}" class="btn btn-outline-warning btn-sm">← Book</a>
+            <span class="text-warning text-uppercase fw-bold">Knights asking to serve your house</span>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ url_for('notifications.inbox') }}" class="btn btn-outline-warning btn-sm" title="Inbox">✉</a>
+                {{ logout_button('btn-sm') }}
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            {% include "partials/_flash.html" %}
+
+            {% if requests %}
+                <div class="list-group list-group-flush">
+                    {% for item in requests %}
+                        <div class="list-group-item bg-dark text-light border-secondary d-flex align-items-center gap-3 px-0 py-3">
+                            <div style="width: 96px;" class="flex-shrink-0">
+                                {{ portrait(item.person, 'w-100') }}
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="fw-semibold fs-5">{{ item.person.username }}</span>
+                                    {% if item.knight.knight_type == 'white' %}
+                                        <span class="badge text-bg-light">White Knight</span>
+                                    {% endif %}
+                                    <span class="badge {{ 'text-bg-danger' if item.hours_left < 3 else 'text-bg-secondary' }}">
+                                        {{ item.hours_left }} h left
+                                    </span>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    {% for name in STAT_NAMES %}
+                                        <span class="badge text-bg-warning">{{ name | capitalize }} {{ item.stats[name] }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 ms-3">
+                                <form method="post" action="{{ url_for('house_requests.accept', request_id=item.request.id) }}" class="m-0">
+                                    <button type="submit" class="btn btn-warning btn-sm">Accept</button>
+                                </form>
+                                <form method="post" action="{{ url_for('house_requests.decline', request_id=item.request.id) }}" class="m-0">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Send to the Wall</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-secondary text-center my-4 mb-0">No knight is waiting at your gates.</p>
+            {% endif %}
+        </div>
+    </div>
+</main>
+{% endblock %}
