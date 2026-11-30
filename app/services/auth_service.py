@@ -3,8 +3,8 @@ from extensions import db
 from models import House, Knight, User
 from models.user import ROLES
 from repositories import exile_repo, house_repo, picture_repo, user_repo
-from services.exile_service import hash_ip
 from services import house_request_service
+from services.exile_service import hash_ip
 
 
 def reg (*, role, username, email, password, house_id, is_new_house, name, motto, sigil, stats, photo, ip) -> User:

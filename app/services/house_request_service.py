@@ -1,12 +1,12 @@
 from datetime import timedelta
 
-from errors import NotAllowed, ValidationError
+from errors import ValidationError
 from extensions import db
 from models import User
 from models.utils import now
 from repositories import house_repo, house_request_repo, user_repo
 from services import notification_service
-from services.exile_service import send_to_wall, to_exile
+from services.exile_service import send_to_wall
 
 REQUEST_TTL = timedelta(hours=24)
 

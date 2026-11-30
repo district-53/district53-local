@@ -1,8 +1,6 @@
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from services import exile_service, house_request_service
-from repositories import exile_repo
-
 
 exile_bp = Blueprint("exile", __name__)
 

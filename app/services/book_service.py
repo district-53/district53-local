@@ -1,10 +1,11 @@
 from models import User
 from models.tournaments import DISCIPLINES
 from repositories import house_repo, knight_repo, user_repo
+from services import house_request_service
 from services.battle_service import can_challenge
 from services.exile_service import can_exile
 from services.spy_service import can_reveal, can_see_stats
-from services import house_request_service
+
 
 def build_page(viewer: User, person: User):
     """One page look"""
