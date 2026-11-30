@@ -10,12 +10,24 @@
     width: min(960px, 100%);
 }
 
+body:has(.book-main) {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.book-main,
+.book-wrap,
+.book-wrap .card,
 .book-pages {
-    height: 620px;
+    min-height: 0;
+}
+
+.book-pages {
+    flex: 1 1 auto;
 }
 
 .house-banner {
-    min-height: 120px;
+    min-height: 160px;
 }
 
 .house-sigil-frame {
@@ -26,9 +38,9 @@
 }
 
 .house-sigil-bg {
-    width: 80%;
-    height: 80%;
-    object-fit: cover;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
     opacity: 0.22;
     pointer-events: none;
 }
