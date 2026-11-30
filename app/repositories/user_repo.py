@@ -36,7 +36,7 @@ def email_taken(email: str) -> bool:
 
 def list_users(role=None, house_id=None):
     """For sidebar"""
-    query = select(User.id, User.username).where(User.role == role)
+    query = select(User.id, User.username).where(User.role == role, User.is_exiled.is_(False))
     if house_id is not None:
         query = query.where(User.house_id == house_id)
     return db.session.execute(query.order_by(User.username)).all()
@@ -54,7 +54,7 @@ def get_people(user_ids: list[int]):
         if user_id in by_id:
             result.append(by_id[user_id])
     return result
-    
+
 
 def search_people(text, limit=10):
     text = (text or "").strip()
