@@ -54,6 +54,7 @@ ITEMS = [
 ]
 
 ITEMS_DIR = Path(__file__).resolve().parent / "items"
+SIGILS_DIR = Path(__file__).resolve().parent / "sigils"
 PORTRAITS_DIR = Path(__file__).resolve().parent / "portraits"
 PORTRAITS = {
     **{username: photo for username, _, _, _, photo in KNIGHTS if photo},
@@ -65,6 +66,28 @@ def add_houses():
     for name, motto in HOUSES:
         if name not in existing:
             db.session.add(House(name=name, motto=motto))
+    db.session.commit()
+
+def add_sigils():
+    for house in db.session.scalars(select(House)):
+        if house.sigil_id:
+            continue
+
+        filename = house.name.lower().replace(" ", "_") + ".png"
+        path = SIGILS_DIR / filename
+        if not path.is_file():
+            print(f"[seed] sigil missing for {house.name}: {path}")
+            continue
+
+        with path.open("rb") as stream:
+            upload = FileStorage(stream=stream, filename=filename, content_type="image/png")
+            try:
+                picture = save_picture(upload)
+            except DomainError as error:
+                print(f"[seed] skipped sigil for {house.name}: {error.message}")
+                continue
+
+        house.sigil_id = picture.id
     db.session.commit()
 
 def add_people():
@@ -154,6 +177,7 @@ def add_item_images():
 
 def seed():
     add_houses()
+    add_sigils()
     add_people()
     add_items()
     add_portraits()
