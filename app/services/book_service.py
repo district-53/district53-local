@@ -6,6 +6,7 @@ from services.battle_service import can_challenge
 from services.exile_service import can_exile
 from services.spy_service import can_reveal, can_see_stats
 
+FREELANCERS = -1
 
 def build_page(viewer: User, person: User):
     """One page look"""
@@ -29,7 +30,11 @@ def build_book(viewer: User, kind: str, house: int, spread, focus):
     if kind == "knight":
             house_request_service.expire_overdue()
 
-    names = user_repo.list_users(kind, house or None)
+    if kind == "knight" and house == FREELANCERS:
+        names = user_repo.list_users(kind, freelancers=True)
+    else:
+        names = user_repo.list_users(kind, house or None)
+
     ids = [row.id for row in names]
 
     if spread is None:
@@ -55,6 +60,8 @@ def build_book(viewer: User, kind: str, house: int, spread, focus):
 
 def default_book(viewer: User, kind, house) -> tuple[str, int]:
     """Which book and which house to by defalt"""
+    if kind == "noble" and house == FREELANCERS:
+        house = 0
     default_kind = "knight" if viewer.role == "knight" else "noble"
     if kind not in ("knight", "noble"):
         kind = default_kind

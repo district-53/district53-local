@@ -28,6 +28,9 @@
                     </div>
                 {% else %}
                     <h2 class="h4 font-title mb-1">{{ card.person.username }}</h2>
+                    {% if card.person.role == 'knight' %}
+                        <p class="fst-italic text-body-secondary">Homeless, awaiting house confirmation</p>
+                    {% endif %}
                 {% endif %}
             </div>
 
@@ -148,6 +151,12 @@
                     <a href="{{ url_for('book.book', kind=kind, house=h.id) }}" class="nav-link {{ 'active bg-warning text-dark border-warning fw-bold' if house == h.id else 'link-warning' }}">{{ h.name }}</a>
                 </li>
             {% endfor %}
+            {% if kind == 'knight' %}
+                 <li class="nav-item">
+                    <a href="{{ url_for('book.book', kind='knight', house=freelancers) }}"
+                    class="nav-link {{ 'active bg-warning text-dark border-warning fw-bold' if house == freelancers else 'link-warning' }}">Homeless knights</a>
+                </li>
+            {% endif %}
         </ul>
 
         <div class="card flex-grow-1 border-warning border-2 border-top-0 rounded-top-0 shadow-lg font-manuscript fs-5" data-bs-theme="light">
@@ -183,4 +192,3 @@
 {% block scripts %}
     <script src="{{ url_for('static', filename='js/search.js') }}"></script>
 {% endblock %}
-```[cite: 10]
