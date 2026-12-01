@@ -1,4 +1,12 @@
 ---
+- name: Check gossip key
+  assert:
+    that:
+      - consul_gossip_key is defined
+      - consul_gossip_key | length > 0
+    fail_msg: "consul_gossip_key is missing in vault.yml"
+  no_log: true
+
 - name: Consul config
   template:
     src: consul.hcl.j2
@@ -11,18 +19,16 @@
 - name: Firewall on every VM
   community.general.ufw:
     rule: allow
-    port: "8301"
-    from_ip: 192.168.56.0/24
+    port: "{{ consul_gossip_port }}"
+    from_ip: "{{ consul_from_ip }}"
 
 - name: Firewall on consul VM only
   community.general.ufw:
     rule: allow
     port: "{{ item }}"
     proto: tcp
-    from_ip: 192.168.56.0/24
-  loop:
-    - "8300"
-    - "8500"
+    from_ip: "{{ consul_from_ip }}"
+  loop: "{{ consul_server_ports }}"
   when: "'consul' in group_names"
 
 - name: Start consul

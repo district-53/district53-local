@@ -1,11 +1,13 @@
-data_dir   = "/opt/consul"
+data_dir   = "{{ consul_data_dir }}"
 node_name  = "{{ inventory_hostname }}"
 bind_addr  = "{{ inventory_hostname }}"
-retry_join = ["192.168.56.12"]
+retry_join = {{ consul_retry_join | to_json }}
+datacenter = "{{ consul_datacenter }}"
+encrypt    = "{{ consul_gossip_key }}"
 
 {% if 'consul' in group_names %}
 server           = true
-bootstrap_expect = 1
+bootstrap_expect = {{ consul_bootstrap_expect }}
 client_addr      = "0.0.0.0"
 ui_config {
   enabled = true
