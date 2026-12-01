@@ -13,7 +13,7 @@ from repositories import (
     tournament_repo,
     user_repo,
 )
-from services import battle_service, notification_service, balance_service
+from services import balance_service, battle_service, notification_service
 
 MAX_PARTICIPANTS = 4
 TOURNAMENT_REWARD = 30
