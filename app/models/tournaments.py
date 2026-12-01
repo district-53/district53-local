@@ -3,7 +3,7 @@ from extensions import db
 from models.utils import now
 
 DISCIPLINES = ("joust", "melee", "archery")
-TOURNAMENT_STATUSES = ("open", "running", "finished")
+TOURNAMENT_STATUSES = ("open", "running", "finished", "cancelled")
 
 
 class Tournament(db.Model):

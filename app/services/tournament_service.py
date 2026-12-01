@@ -1,14 +1,47 @@
+import random
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
-from errors import ValidationError
+from errors import NotFound, ValidationError
 from extensions import db
 from models.tournaments import DISCIPLINES
-from repositories import house_repo, knight_repo, tournament_repo, user_repo
-from services import notification_service
+from models.utils import now
+from repositories import (
+    battle_repo,
+    house_repo,
+    knight_repo,
+    tournament_repo,
+    user_repo,
+)
+from services import battle_service, notification_service
 
 MAX_PARTICIPANTS = 4
 
+def ensure_utc(dt):
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
+    
+def mark_expired_tournaments():
+    current_time = now()
+    changed = False
+    for tournament in tournament_repo.list_tournaments():
+        if tournament.status == "open" and ensure_utc(tournament.starts_at) <= current_time:
+            participant_ids = tournament_repo.list_participant_ids(tournament.id)
+            tournament.status = "cancelled"
+            participant_ids.append(tournament.created_by)
+            for user_id in participant_ids:
+                notification_service.create(
+                    user_id=user_id,
+                    kind="tournament",
+                    text=f"Tournament {tournament.name} was cancelled due to not enough participants.",
+                    link=f"/tournaments/{tournament.id}",
+                )
+            changed = True
+    if changed:
+        db.session.commit()
+
+
 def get_tournaments(user):
+    mark_expired_tournaments()
     tournaments = tournament_repo.list_tournaments()
     result = []
     for tournament in tournaments:
@@ -34,6 +67,40 @@ def get_tournaments(user):
             "can_join": can_join,
         })
     return result
+
+
+def get_tournament_page(tournament_id):
+    mark_expired_tournaments()
+    tournament = tournament_repo.get_tournament(tournament_id)
+    if tournament is None:
+        raise NotFound("Tournament not found")
+
+    participant_ids = tournament_repo.list_participant_ids(tournament.id)
+    participants = user_repo.get_people(participant_ids)
+
+    tournament_battles = battle_repo.list_tournament_battles(tournament.id)
+    battles = []
+    index = 1
+
+    for battle in tournament_battles:
+        battles.append({
+            "match_no": index,
+            "battle": battle,
+            "challenger": user_repo.get_user(battle.challenger_id),
+            "opponent": user_repo.get_user(battle.opponent_id),
+            "winner": user_repo.get_user(battle.winner_id),
+            "rounds": battle_repo.get_rounds(battle.id),
+        })
+        index+=1
+
+    return {
+        "tournament": tournament,
+        "host_house": house_repo.get_house(tournament.host_house_id),
+        "winner": user_repo.get_user(tournament.winner_id),
+        "participants": participants,
+        "max_places": MAX_PARTICIPANTS,
+        "battles": battles,
+    }
 
 
 def join_tournament(user_id, tournament_id):
@@ -65,15 +132,19 @@ def join_tournament(user_id, tournament_id):
         text=f"You have joined the tournament {tournament.name}",
         link="/tournaments",
     )
-    participant_ids.append(tournament.created_by)
 
-    for participant_id in participant_ids:
+    for participant_id in participant_ids + [tournament.created_by]:
         notification_service.create(
             user_id=participant_id,
             kind="tournament",
             text=f"Sir {user.username} joined the tournament {tournament.name}",
             link="/tournaments",
         )
+
+    participant_ids.append(user.id)
+    if len(participant_ids) == MAX_PARTICIPANTS:
+        run_tournament(tournament, participant_ids)
+    
     db.session.commit()
 
 
@@ -125,10 +196,48 @@ def validate_date(date_text):
     except (ValueError, TypeError):
         raise ValidationError("Incorrect date format")
 
-    starts_at = starts_at.replace(tzinfo=UTC)
+    starts_at = starts_at.replace(tzinfo=ZoneInfo("Europe/Kyiv")).astimezone(UTC)
 
     now = datetime.now(UTC)
     if starts_at <= now:
         raise ValidationError("Tournament must start in the future")
 
     return starts_at
+
+
+
+def run_tournament(tournament, participant_ids):
+    tournament.status = "running"
+    random.shuffle(participant_ids)
+
+    current_round_ids = participant_ids
+    while len(current_round_ids) > 1:
+        next_round_ids = []
+        for i in range(0, len(current_round_ids), 2):
+            knight1 = current_round_ids[i]
+            knight2 = current_round_ids[i + 1]
+
+            battle = battle_repo.create_battle(
+                challenger_id=knight1,
+                opponent_id=knight2,
+                discipline=tournament.discipline,
+                tournament_id=tournament.id,
+            )
+            battle_service.fight(battle)
+            next_round_ids.append(battle.winner_id)
+
+        current_round_ids = next_round_ids
+
+    winner_id = current_round_ids[0]
+    tournament.winner_id = winner_id
+    tournament.status = "finished"
+
+    winner = user_repo.get_user(winner_id)
+    for user_id in user_repo.list_all_user_ids(): 
+        notification_service.create(
+            user_id=user_id,
+            kind="tournament",
+            text=f"Tournament {tournament.name} has finished! Champion: Sir {winner.username}.",
+            link=f"/tournaments/{tournament.id}",
+        )
+    

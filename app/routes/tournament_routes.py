@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo
+
 from errors import ValidationError
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -5,6 +7,11 @@ from models.tournaments import DISCIPLINES
 from services import tournament_service
 
 tournaments_bp = Blueprint("tournaments", __name__)
+
+@tournaments_bp.app_template_filter("kyiv_time")
+def kyiv_time_filter(dt):
+    return dt.astimezone(ZoneInfo("Europe/Kyiv")).strftime("%d %b %Y, %H:%M")
+
 
 @tournaments_bp.route("/tournaments")
 @login_required
@@ -19,7 +26,10 @@ def list_tournaments():
 def create_tournament():
     name = request.form.get("name", "").strip()
     discipline = request.form.get("discipline", "")
-    starts_at = request.form.get("starts_at", "")
+    starts_date = request.form.get("starts_date", "")
+    starts_hour = request.form.get("starts_hour", "")
+    starts_minute = request.form.get("starts_minute", "")
+    starts_at = f"{starts_date}T{starts_hour}:{starts_minute}" if starts_date else ""
 
     try:
         tournament_service.create_tournament(current_user.id, name, discipline, starts_at)
@@ -42,3 +52,10 @@ def join_tournament(tournament_id):
         flash(str(err), "error")
 
     return redirect(url_for("tournaments.list_tournaments"))
+
+
+@tournaments_bp.route("/tournaments/<int:tournament_id>")
+@login_required
+def view_tournament(tournament_id):
+    page = tournament_service.get_tournament_page(tournament_id)
+    return render_template("tournaments/tournament_detail.html", **page)
