@@ -24,7 +24,10 @@
         <div class="card-header border-warning d-flex justify-content-between align-items-center">
             <a href="{{ url_for('book.book') }}" class="btn btn-outline-warning btn-sm">← Book</a>
             <span class="text-warning text-uppercase fw-bold">Armory</span>
-            {{ logout_button('btn-sm') }}
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge border border-warning text-warning">🪙 {{ knight_balance }}</span>
+                {{ logout_button('btn-sm') }}
+            </div>
         </div>
 
         <div class="card-body p-4">

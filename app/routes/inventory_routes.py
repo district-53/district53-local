@@ -1,9 +1,16 @@
 from errors import DomainError
 from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
+from repositories import knight_repo
 from services import inventory_service
 
 inventory_bp = Blueprint("armory", __name__)
+
+@inventory_bp.app_context_processor
+def inject_knight_balance():
+    if current_user.is_authenticated and current_user.role == "knight":
+        return {"knight_balance": knight_repo.get_balance(current_user.id)}
+    return {"knight_balance": None}
 
 
 @inventory_bp.route("/armory")
