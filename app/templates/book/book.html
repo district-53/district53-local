@@ -105,9 +105,17 @@
     </div>
 </nav>
 
-{% if kind == 'knight' %}
-    <a href="{{ url_for('book.book', kind='noble') }}" class="btn btn-dark border-warning rounded-0 rounded-bottom-4 w-50 mx-auto d-block">▲ Book of Nobles</a>
-{% endif %}
+<div class="container-fluid position-relative px-0">
+    {% if kind == 'knight' %}
+        <a href="{{ url_for('book.book', kind='noble') }}" class="btn btn-dark border-warning rounded-0 rounded-bottom-4 w-50 mx-auto d-block">▲ Book of Nobles</a>
+    {% endif %}
+
+    {% if current_user.role == 'knight' %}
+        <span class="badge bg-dark border border-warning border-end-0 rounded-0 rounded-start-4 text-warning d-inline-flex align-items-center gap-1 px-3 py-2 mt-2 position-absolute top-0 end-0 fs-6" title="Gold balance">
+            🪙 {{ knight_balance }}
+        </span>
+    {% endif %}
+</div>
 
 <div class="offcanvas offcanvas-start bg-dark border-end border-warning" tabindex="-1" id="sidebar" aria-labelledby="sidebar-title">
     <div class="offcanvas-header border-bottom border-warning">
