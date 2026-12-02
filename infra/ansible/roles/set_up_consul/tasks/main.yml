@@ -7,6 +7,22 @@
     fail_msg: "consul_gossip_key is missing in vault.yml"
   no_log: true
 
+- name: Check management token
+  assert:
+    that:
+      - consul_management_token is defined
+      - consul_management_token | length > 0
+    fail_msg: "consul_management_token is missing in vault.yml"
+  no_log: true
+
+- name: Check agent token
+  assert:
+    that:
+      - consul_agent_token is defined
+      - consul_agent_token | length > 0
+    fail_msg: "consul_agent_token is missing in vault.yml"
+  no_log: true
+
 - name: Consul TLS folder
   file:
     path: /etc/consul.d/tls
@@ -52,6 +68,7 @@
     owner: consul
     group: consul
     mode: "0640"
+  no_log: true
   notify: Restart consul
 
 - name: Firewall on every VM
@@ -74,3 +91,46 @@
     name: consul
     state: started
     enabled: true
+
+- name: Apply consul config now
+  meta: flush_handlers
+
+- name: Wait for consul HTTPS API
+  wait_for:
+    port: 8501
+    timeout: 60
+  when: "'consul' in group_names"
+
+- name: Agent ACL policy and token
+  when: "'consul' in group_names"
+  no_log: true
+  environment:
+    CONSUL_HTTP_ADDR: "https://127.0.0.1:8501"
+    CONSUL_CACERT: "/etc/consul.d/tls/consul-agent-ca.pem"
+    CONSUL_HTTP_TOKEN: "{{ consul_management_token }}"
+  block:
+    - name: Check agent policy
+      command: consul acl policy read -name agent
+      register: agent_policy
+      failed_when: false
+      changed_when: false
+
+    - name: Create agent policy
+      command: >-
+        consul acl policy create -name agent
+        -rules 'node_prefix "" { policy = "write" } service_prefix "" { policy = "read" }'
+      when: agent_policy.rc != 0
+
+    - name: Check agent token
+      command: consul acl token read -self
+      environment:
+        CONSUL_HTTP_TOKEN: "{{ consul_agent_token }}"
+      register: agent_token
+      failed_when: false
+      changed_when: false
+
+    - name: Create agent token
+      command: >-
+        consul acl token create -description "agent token"
+        -policy-name agent -secret "{{ consul_agent_token }}"
+      when: agent_token.rc != 0

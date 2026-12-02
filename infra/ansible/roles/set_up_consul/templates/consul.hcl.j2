@@ -28,6 +28,18 @@ tls {
   }
 }
 
+acl {
+  enabled                  = true
+  default_policy           = "deny"
+  enable_token_persistence = true
+  tokens {
+{% if 'consul' in group_names %}
+    initial_management = "{{ consul_management_token }}"
+{% endif %}
+    agent = "{{ consul_agent_token }}"
+  }
+}
+
 {% if 'consul' in group_names %}
 server           = true
 bootstrap_expect = {{ consul_bootstrap_expect }}
