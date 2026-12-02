@@ -8,3 +8,19 @@ consul_gossip_port: 8301
 consul_server_ports:
   - 8300
   - 8501
+consul_services:
+  lb:
+    - name: lb
+      port: 80
+      check: tcp
+  db:
+    - name: postgres
+      port: 5432
+      check: tcp
+    - name: seaweedfs
+      port: 8333
+      check: tcp
+  apps:
+    - name: app
+      port: 8000
+      check: http

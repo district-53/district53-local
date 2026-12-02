@@ -71,6 +71,15 @@
   no_log: true
   notify: Restart consul
 
+- name: Consul services
+  template:
+    src: services.hcl.j2
+    dest: /etc/consul.d/services.hcl
+    owner: consul
+    group: consul
+    mode: "0640"
+  notify: Restart consul
+
 - name: Firewall on every VM
   community.general.ufw:
     rule: allow
@@ -118,7 +127,7 @@
     - name: Create agent policy
       command: >-
         consul acl policy create -name agent
-        -rules 'node_prefix "" { policy = "write" } service_prefix "" { policy = "read" }'
+        -rules 'node_prefix "" { policy = "write" } service_prefix "" { policy = "write" }'
       when: agent_policy.rc != 0
 
     - name: Check agent token
