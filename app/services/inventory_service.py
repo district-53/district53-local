@@ -1,8 +1,9 @@
-from errors import NotAllowed, NotFound
+from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
 from models.items import ITEM_SLOTS
 from models.knights import STAT_NAMES
 from repositories import inventory_repo, knight_repo
+from services import balance_service
 
 
 def get_knight(user):
@@ -18,11 +19,30 @@ def get_slots(knight_id) -> dict:
     return equipped
 
 
+def buy_item(user, item_id):
+    knight = get_knight(user)
+    item = inventory_repo.get_item(item_id)
+    if item is None:
+        raise NotFound("No such item in the armory")
+    if inventory_repo.owns_item(knight.user_id, item.id):
+        raise ValidationError("You already own this item")
+    
+    try:
+        balance_service.spend_gold(knight.user_id, item.price)
+        inventory_repo.add_owned_item(knight.user_id, item.id)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return item
+
 def equip(user, item_id):
     knight = get_knight(user)
     item = inventory_repo.get_item(item_id)
     if item is None:
         raise NotFound("No such item in the armory")
+    if not inventory_repo.owns_item(knight.user_id, item.id):
+        raise NotAllowed("You must buy this item before equipping it")
     inventory_repo.equip(knight.user_id, item.slot, item.id)
     db.session.commit()
     return item
@@ -52,6 +72,7 @@ def show_armory(user) -> dict:
     return {
         "catalogue": catalogue,
         "equipped": get_slots(knight.user_id),
+        "owned": inventory_repo.list_owned_item_ids(knight.user_id),
         "base_stats": knight.get_stats(),
         "stats": mod_stats(knight),
     }
