@@ -17,3 +17,16 @@ def add_gold(user_id, amount):
         raise NotFound("Knight not found")
 
     return knight_repo.add_gold(user_id, amount)
+
+
+def spend_gold(user_id, amount):
+    if not isinstance(amount, int) or isinstance(amount, bool) or amount < 0:
+        raise ValidationError("Amount must be a non-negative integer")
+
+    old_balance = get_balance(user_id)
+    new_balance = knight_repo.spend_gold(user_id, amount)
+
+    if old_balance - new_balance != amount:
+        raise ValidationError("Not enough gold")
+
+    return new_balance

@@ -48,18 +48,18 @@ FREELANCERS = [
 ]
 
 ITEMS = [
-    ("Longsword",            "weapon",  5,  -1,  -1),
-    ("Valyrian Steel Sword", "weapon",  7,   7, -10),
-    ("War Hammer",           "weapon", 12,  -6,  -3),
-    ("Longbow",              "weapon", -4,  12,  -5),
-    ("Lance",                "weapon",  9, -10,   4),
-    ("Leather Armor",        "armor",  -3,   4,   2),
-    ("Chain Mail",           "armor",  -1,  -3,   7),
-    ("Plate Armor",          "armor",  -2, -10,  15),
-    ("Wooden Shield",        "shield", -1,  -1,   4),
-    ("Kite Shield",          "shield", -3,  -5,  11),
-    ("Leather Cap",          "helmet", -2,   2,   2),
-    ("Great Helm",           "helmet",  0,  -6,   8),
+    ("Longsword",            "weapon",  5,  -1,  -1, 15),
+    ("Valyrian Steel Sword", "weapon",  7,   7, -10, 80),
+    ("War Hammer",           "weapon", 12,  -6,  -3, 40),
+    ("Longbow",              "weapon", -4,  12,  -5, 20),
+    ("Lance",                "weapon",  9, -10,   4, 20),
+    ("Leather Armor",        "armor",  -3,   4,   2, 35),
+    ("Chain Mail",           "armor",  -1,  -3,   7, 20),
+    ("Plate Armor",          "armor",  -2, -10,  15, 25),
+    ("Wooden Shield",        "shield", -1,  -1,   4, 15),
+    ("Kite Shield",          "shield", -3,  -5,  11, 15),
+    ("Leather Cap",          "helmet", -2,   2,   2, 20),
+    ("Great Helm",           "helmet",  0,  -6,   8, 50),
 ]
 
 ITEMS_DIR = Path(__file__).resolve().parent / "items"
@@ -147,7 +147,7 @@ def add_freelancers():
 
 def add_items():
     existing = {item.name: item for item in db.session.scalars(select(Item))}
-    for name, slot, strength, dexterity, constitution in ITEMS:
+    for name, slot, strength, dexterity, constitution, price in ITEMS:
         item = existing.get(name)
         if item is None:
             item = Item(name=name)
@@ -156,6 +156,7 @@ def add_items():
         item.str = strength
         item.dex = dexterity
         item.con = constitution
+        item.price = price
     db.session.commit()
 
 def add_portraits():
