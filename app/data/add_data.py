@@ -48,18 +48,18 @@ FREELANCERS = [
 ]
 
 ITEMS = [
-    ("Longsword",            "weapon",  5,  -1,  -1, 15),
-    ("Valyrian Steel Sword", "weapon",  7,   7, -10, 80),
-    ("War Hammer",           "weapon", 12,  -6,  -3, 40),
-    ("Longbow",              "weapon", -4,  12,  -5, 20),
-    ("Lance",                "weapon",  9, -10,   4, 20),
-    ("Leather Armor",        "armor",  -3,   4,   2, 35),
-    ("Chain Mail",           "armor",  -1,  -3,   7, 20),
-    ("Plate Armor",          "armor",  -2, -10,  15, 25),
-    ("Wooden Shield",        "shield", -1,  -1,   4, 15),
-    ("Kite Shield",          "shield", -3,  -5,  11, 15),
-    ("Leather Cap",          "helmet", -2,   2,   2, 20),
-    ("Great Helm",           "helmet",  0,  -6,   8, 50),
+    ("Longsword",            "weapon",  4, -1, -1, 15),   
+    ("Longbow",              "weapon", -2,  8, -2, 30),   
+    ("Lance",                "weapon",  8, -3,  2, 40),   
+    ("War Hammer",           "weapon", 11, -2,  0, 55),  
+    ("Valyrian Steel Sword", "weapon",  8,  7, -1, 85),   
+    ("Leather Armor",        "armor",  -1,  3,  2, 15),  
+    ("Chain Mail",           "armor",   0, -2,  7, 35),   
+    ("Plate Armor",          "armor",   0, -3, 13, 65),   
+    ("Wooden Shield",        "shield", -1, -1,  4, 10),   
+    ("Kite Shield",          "shield", -1, -2, 10, 40),   
+    ("Leather Cap",          "helmet", -1,  2,  2, 10),   
+    ("Great Helm",           "helmet",  0, -2,  8, 35),   
 ]
 
 ITEMS_DIR = Path(__file__).resolve().parent / "items"
