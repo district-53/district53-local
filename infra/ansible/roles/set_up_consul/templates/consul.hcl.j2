@@ -5,6 +5,29 @@ retry_join = {{ consul_retry_join | to_json }}
 datacenter = "{{ consul_datacenter }}"
 encrypt    = "{{ consul_gossip_key }}"
 
+ports {
+  http = -1
+  https = 8501
+}
+
+tls {
+  defaults {
+    ca_file         = "/etc/consul.d/tls/consul-agent-ca.pem"
+{% if 'consul' in group_names %}
+    cert_file       = "/etc/consul.d/tls/dev-server-consul-0.pem"
+    key_file        = "/etc/consul.d/tls/dev-server-consul-0-key.pem"
+{% endif %}
+    verify_incoming = true
+    verify_outgoing = true
+  }
+  internal_rpc {
+    verify_server_hostname = true
+  }
+  https {
+    verify_incoming = false
+  }
+}
+
 {% if 'consul' in group_names %}
 server           = true
 bootstrap_expect = {{ consul_bootstrap_expect }}
@@ -12,6 +35,12 @@ client_addr      = "0.0.0.0"
 ui_config {
   enabled = true
 }
+auto_encrypt {
+  allow_tls = true
+}
 {% else %}
 server = false
+auto_encrypt {
+  tls = true
+}
 {% endif %}
