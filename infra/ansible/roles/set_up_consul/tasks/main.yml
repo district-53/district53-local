@@ -97,10 +97,11 @@
   when: "'consul' in group_names"
 
 - name: Start consul
-  service:
+  ansible.builtin.systemd:
     name: consul
     state: started
     enabled: true
+    no_block: "{{ 'consul' not in group_names }}"
 
 - name: Apply consul config now
   meta: flush_handlers
