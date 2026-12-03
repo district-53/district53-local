@@ -53,7 +53,7 @@
 
 - name: Close the database for everyone else
   community.postgresql.postgresql_privs:
-    database: "{{ db_name }}"
+    login_db: "{{ db_name }}"
     type: database
     privs: ALL
     roles: PUBLIC

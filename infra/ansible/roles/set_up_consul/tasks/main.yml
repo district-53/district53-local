@@ -78,6 +78,7 @@
     owner: consul
     group: consul
     mode: "0640"
+  no_log: true
   notify: Restart consul
 
 - name: Firewall on every VM

@@ -1,8 +1,9 @@
 {% for group in group_names %}
 {% for svc in consul_services.get(group, []) %}
-service {
+services {
   name = "{{ svc.name }}"
   port = {{ svc.port }}
+  token = "{{ consul_agent_token }}"
   check {
 {% if svc.check == 'http' %}
     http     = "http://{{ inventory_hostname }}:{{ svc.port }}/"
