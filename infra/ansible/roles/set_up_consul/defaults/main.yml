@@ -1,0 +1,26 @@
+---
+consul_data_dir: /opt/consul
+consul_retry_join: ["192.168.56.12"]
+consul_bootstrap_expect: 1
+consul_from_ip: "192.168.56.0/24"
+consul_datacenter: dev
+consul_gossip_port: 8301
+consul_server_ports:
+  - 8300
+  - 8501
+consul_services:
+  lb:
+    - name: lb
+      port: 80
+      check: tcp
+  db:
+    - name: postgres
+      port: 5432
+      check: tcp
+    - name: seaweedfs
+      port: 8333
+      check: tcp
+  apps:
+    - name: app
+      port: 8000
+      check: http
