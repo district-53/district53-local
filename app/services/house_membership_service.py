@@ -1,4 +1,4 @@
-from errors import ForbiddenError, NotFoundError, ValidationError
+from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
 from models import House, User
 from models.houses import REQUIRED_HEAD_APPROVALS
@@ -6,14 +6,14 @@ from repositories import house_repo, user_repo
 from services import notification_service
 from services.exile_service import send_to_wall
 
-#check if user is active head of house_id, return house if yes, raise ForbiddenError if not
+#check if user is active head of house_id, return house if yes, raise NotAllowed if not
 def _require_house_head(user: User, house_id: int) -> House: 
     if not user.is_authenticated or user.is_exiled or user.role != "noble":
-        raise ForbiddenError("Only an active house head can perform this action")
+        raise NotAllowed("Only an active house head can perform this action")
 
     head_house = house_repo.get_active_head_house_for_user(user.id)
     if head_house is None or head_house.id != house_id:
-        raise ForbiddenError("You are not the active head of this house")
+        raise NotAllowed("You are not the active head of this house")
     
     return head_house
 
@@ -28,7 +28,7 @@ def list_pending_nobles(head_user: User) -> list[User]:
 def decide_noble_membership(noble_id: int, head_user: User, accept: bool) -> User:
     noble = user_repo.get_user(noble_id)
     if noble is None or noble.role != "noble" or noble.house_id is None:
-        raise NotFoundError("Noble membership request not found")
+        raise NotFound("Noble membership request not found")
 
     house = _require_house_head(head_user, noble.house_id)
 
@@ -78,17 +78,17 @@ def approve_new_house(house_id: int, approver_user: User) -> House:
 
     approver_house = house_repo.get_active_head_house_for_user(approver_user.id)
     if approver_house is None:
-        raise ForbiddenError("Only active heads of other houses can approve a new house")
+        raise NotAllowed("Only active heads of other houses can approve a new house")
 
     target_house = house_repo.get_house(house_id)
     if target_house is None:
-        raise NotFoundError("House not found")
+        raise NotFound("House not found")
 
     if target_house.status != "pending":
         raise ValidationError("This house is already active")
 
     if target_house.id == approver_house.id or target_house.head_user_id == approver_user.id:
-        raise ForbiddenError("A house head cannot approve their own house")
+        raise NotAllowed("A house head cannot approve their own house")
 
     if house_repo.has_user_approved_house(target_house.id, approver_user.id):
         raise ValidationError("You have already approved this house")
