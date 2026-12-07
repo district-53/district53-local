@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import patch
+
+import pytest
 from errors import NotFound, ValidationError
 from services import balance_service
 

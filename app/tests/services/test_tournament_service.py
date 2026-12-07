@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
 from unittest.mock import MagicMock, patch
+from zoneinfo import ZoneInfo
+
 import pytest
 from errors import NotFound, ValidationError
 from services import tournament_service

@@ -1,4 +1,5 @@
 from unittest.mock import MagicMock, patch
+
 import pytest
 from errors import AlreadyRegistered, ValidationError
 from services import auth_service
