@@ -1,0 +1,18 @@
+{% for group in group_names %}
+{% for svc in consul_services.get(group, []) %}
+services {
+  name = "{{ svc.name }}"
+  port = {{ svc.port }}
+  token = "{{ consul_agent_token }}"
+  check {
+{% if svc.check == 'http' %}
+    http     = "http://{{ inventory_hostname }}:{{ svc.port }}/"
+{% else %}
+    tcp      = "{{ inventory_hostname }}:{{ svc.port }}"
+{% endif %}
+    interval = "10s"
+    timeout  = "2s"
+  }
+}
+{% endfor %}
+{% endfor %}

@@ -1,5 +1,6 @@
 ---
 - name: Restart consul
-  service:
+  ansible.builtin.systemd:
     name: consul
     state: restarted
+    no_block: "{{ 'consul' not in group_names }}"

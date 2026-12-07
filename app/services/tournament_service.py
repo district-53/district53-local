@@ -13,9 +13,10 @@ from repositories import (
     tournament_repo,
     user_repo,
 )
-from services import battle_service, notification_service
+from services import balance_service, battle_service, notification_service
 
 MAX_PARTICIPANTS = 4
+TOURNAMENT_REWARD = 30
 
 def ensure_utc(dt):
     return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
@@ -233,6 +234,7 @@ def run_tournament(tournament, participant_ids):
     tournament.status = "finished"
 
     winner = user_repo.get_user(winner_id)
+    balance_service.add_gold(winner_id, TOURNAMENT_REWARD)
     for user_id in user_repo.list_all_user_ids(): 
         notification_service.create(
             user_id=user_id,

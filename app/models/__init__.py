@@ -1,7 +1,7 @@
 from models.battles import Battle, BattleRound
 from models.companies import Company
 from models.company_requests import CompanyRequest
-from models.equipment import Equipment
+from models.equipment import Equipment, PurchasedItem
 from models.exiles import Exile
 from models.house_approval import HouseApproval
 from models.house_requests import HouseRequest
@@ -30,6 +30,7 @@ __all__ = [
     "Knight",
     "Notification",
     "Picture",
+    "PurchasedItem",
     "Spy",
     "Tournament",
     "TournamentEntry",

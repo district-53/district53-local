@@ -1,4 +1,66 @@
 ---
+- name: Check gossip key
+  assert:
+    that:
+      - consul_gossip_key is defined
+      - consul_gossip_key | length > 0
+    fail_msg: "consul_gossip_key is missing in vault.yml"
+  no_log: true
+
+- name: Check management token
+  assert:
+    that:
+      - consul_management_token is defined
+      - consul_management_token | length > 0
+    fail_msg: "consul_management_token is missing in vault.yml"
+  no_log: true
+
+- name: Check agent token
+  assert:
+    that:
+      - consul_agent_token is defined
+      - consul_agent_token | length > 0
+    fail_msg: "consul_agent_token is missing in vault.yml"
+  no_log: true
+
+- name: Consul TLS folder
+  file:
+    path: /etc/consul.d/tls
+    state: directory
+    owner: consul
+    group: consul
+    mode: "0700"
+
+- name: Consul CA cert
+  copy:
+    content: "{{ consul_ca_cert }}"
+    dest: /etc/consul.d/tls/consul-agent-ca.pem
+    owner: consul
+    group: consul
+    mode: "0644"
+  notify: Restart consul
+
+- name: Consul server cert
+  copy:
+    content: "{{ consul_server_cert }}"
+    dest: /etc/consul.d/tls/dev-server-consul-0.pem
+    owner: consul
+    group: consul
+    mode: "0644"
+  when: "'consul' in group_names"
+  notify: Restart consul
+
+- name: Consul server key
+  copy:
+    content: "{{ consul_server_key }}"
+    dest: /etc/consul.d/tls/dev-server-consul-0-key.pem
+    owner: consul
+    group: consul
+    mode: "0600"
+  when: "'consul' in group_names"
+  no_log: true
+  notify: Restart consul
+
 - name: Consul config
   template:
     src: consul.hcl.j2
@@ -6,27 +68,80 @@
     owner: consul
     group: consul
     mode: "0640"
+  no_log: true
+  notify: Restart consul
+
+- name: Consul services
+  template:
+    src: services.hcl.j2
+    dest: /etc/consul.d/services.hcl
+    owner: consul
+    group: consul
+    mode: "0640"
+  no_log: true
   notify: Restart consul
 
 - name: Firewall on every VM
   community.general.ufw:
     rule: allow
-    port: "8301"
-    from_ip: 192.168.56.0/24
+    port: "{{ consul_gossip_port }}"
+    from_ip: "{{ consul_from_ip }}"
 
 - name: Firewall on consul VM only
   community.general.ufw:
     rule: allow
     port: "{{ item }}"
     proto: tcp
-    from_ip: 192.168.56.0/24
-  loop:
-    - "8300"
-    - "8500"
+    from_ip: "{{ consul_from_ip }}"
+  loop: "{{ consul_server_ports }}"
   when: "'consul' in group_names"
 
 - name: Start consul
-  service:
+  ansible.builtin.systemd:
     name: consul
     state: started
     enabled: true
+    no_block: "{{ 'consul' not in group_names }}"
+
+- name: Apply consul config now
+  meta: flush_handlers
+
+- name: Wait for consul HTTPS API
+  wait_for:
+    port: 8501
+    timeout: 60
+  when: "'consul' in group_names"
+
+- name: Agent ACL policy and token
+  when: "'consul' in group_names"
+  no_log: true
+  environment:
+    CONSUL_HTTP_ADDR: "https://127.0.0.1:8501"
+    CONSUL_CACERT: "/etc/consul.d/tls/consul-agent-ca.pem"
+    CONSUL_HTTP_TOKEN: "{{ consul_management_token }}"
+  block:
+    - name: Check agent policy
+      command: consul acl policy read -name agent
+      register: agent_policy
+      failed_when: false
+      changed_when: false
+
+    - name: Create agent policy
+      command: >-
+        consul acl policy create -name agent
+        -rules 'node_prefix "" { policy = "write" } service_prefix "" { policy = "write" }'
+      when: agent_policy.rc != 0
+
+    - name: Check agent token
+      command: consul acl token read -self
+      environment:
+        CONSUL_HTTP_TOKEN: "{{ consul_agent_token }}"
+      register: agent_token
+      failed_when: false
+      changed_when: false
+
+    - name: Create agent token
+      command: >-
+        consul acl token create -description "agent token"
+        -policy-name agent -secret "{{ consul_agent_token }}"
+      when: agent_token.rc != 0

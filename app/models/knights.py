@@ -10,6 +10,7 @@ class Knight(db.Model):
         db.CheckConstraint("strength BETWEEN 1 AND 100", name="ck_knight_strength"),
         db.CheckConstraint("dexterity BETWEEN 1 AND 100", name="ck_knight_dexterity"),
         db.CheckConstraint("constitution BETWEEN 1 AND 100", name="ck_knight_constitution"),
+        db.CheckConstraint("gold_balance >= 0", name="ck_knight_gold_balance"),
     )
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
@@ -17,6 +18,7 @@ class Knight(db.Model):
     strength = db.Column(db.Integer, nullable=False)
     dexterity = db.Column(db.Integer, nullable=False)
     constitution = db.Column(db.Integer, nullable=False)
+    gold_balance = db.Column(db.Integer, default=20, nullable=False)
     gossip_key = db.Column(db.String(255), unique=True)
     key_date = db.Column(db.Date)
     company_id = db.Column(db.Integer, db.ForeignKey("companies.id", use_alter=True, name="fk_knights_company_id"))
