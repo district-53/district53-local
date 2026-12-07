@@ -4,9 +4,26 @@ from sqlalchemy import select
 
 #write
 
-def create_user(username, email, password, role, house_id=None, photo_id=None, stats=None, knight_type="regular"):
+def create_user(
+    username,
+    email,
+    password,
+    role,
+    house_id=None,
+    house_status="active",
+    photo_id=None,
+    stats=None,
+    knight_type="regular"
+):
 
-    user = User(username=username, email=email, role=role, house_id=house_id, photo_id=photo_id)
+    user = User(
+        username=username,
+        email=email,
+        role=role,
+        house_id=house_id,
+        house_status=house_status,
+        photo_id=photo_id
+    )
     user.set_password(password)
     db.session.add(user)
     db.session.flush()
@@ -33,6 +50,19 @@ def username_taken(username: str) -> bool:
 def email_taken(email: str) -> bool:
     return db.session.scalar(select(User.id).where(User.email == email)) is not None
 
+def list_pending_nobles_for_house(house_id: int):
+    stmt = (
+        select(User)
+        .where(
+            User.role == "noble",
+            User.house_id == house_id,
+            User.house_status == "pending",
+            User.is_exiled.is_(False),
+        )
+        .order_by(User.created_at.asc())
+    )
+    return db.session.scalars(stmt).all()
+
 
 def list_users(role=None, house_id=None, freelancers=False):
     """For sidebar"""
@@ -40,7 +70,7 @@ def list_users(role=None, house_id=None, freelancers=False):
     if freelancers:
         query = query.where(User.house_id.is_(None))
     elif house_id is not None:
-        query = query.where(User.house_id == house_id)
+        query = query.where(User.house_id == house_id, User.house_status == "active")
     return db.session.execute(query.order_by(User.username)).all()
 
 

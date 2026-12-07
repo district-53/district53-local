@@ -3,6 +3,7 @@ from models.companies import Company
 from models.company_requests import CompanyRequest
 from models.equipment import Equipment, PurchasedItem
 from models.exiles import Exile
+from models.house_approval import HouseApproval
 from models.house_requests import HouseRequest
 from models.houses import House
 from models.items import Item
@@ -23,6 +24,7 @@ __all__ = [
     "Equipment",
     "Exile",
     "House",
+    "HouseApproval",
     "HouseRequest",
     "Item",
     "Knight",

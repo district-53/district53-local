@@ -19,11 +19,11 @@
 
             <form method="post" action="{{ url_for('auth.signup', role=role) }}" enctype="multipart/form-data" class="d-grid gap-3">
                 <div class="form-floating">
-                    <input type="text" class="form-control" id="username" name="username" placeholder="username" required>
+                    <input type="text" class="form-control" id="username" name="username" value="{{ form.get('username', '') }}" placeholder="username" required>
                     <label for="username">Username</label>
                 </div>
                 <div class="form-floating">
-                    <input type="email" class="form-control" id="email" name="email" placeholder="email" required>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ form.get('email', '') }}" placeholder="email" required>
                     <label for="email">Email</label>
                 </div>
                 <div class="form-floating">
@@ -40,6 +40,7 @@
                 </div>
 
                 {% if role in ['knight', 'noble'] %}
+                <div>
                     <select name="house_id" class="form-select" {% if role == 'knight' %}required{% endif %}>
                         <option value="">Choose your house</option>
                         {% for house in houses %}
@@ -48,6 +49,11 @@
                             </option>
                         {% endfor %}
                     </select>
+                    {% if role == 'noble' %}
+                        <div class="form-text text-secondary">
+                            Joining an existing house starts as <strong>pending</strong> until the house head confirms you.
+                        </div>
+                    {% endif %}
 
                     {% if role == 'noble' %}
                         {% set has_new_house = form.get('house_name') or form.get('house_motto') %}
@@ -58,6 +64,9 @@
                                     <input type="text" class="form-control" id="house_name" name="house_name"
                                         value="{{ form.get('house_name', '') }}" maxlength="64" placeholder="House name">
                                     <label for="house_name">House name</label>
+                                </div>
+                                <div class="form-text text-secondary mt-0">
+                                    You will become head-to-be with the house <strong>pending</strong> until 3 other house heads approve it.
                                 </div>
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="house_motto" name="house_motto"
@@ -72,6 +81,7 @@
                             </div>
                         </details>
                     {% endif %}
+                </div>
                 {% endif %}
 
                 {% if role == 'knight' %}
