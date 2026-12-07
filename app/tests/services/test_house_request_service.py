@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -6,9 +6,9 @@ from errors import ValidationError
 from services import house_request_service
 
 
-@patch("services.house_request_service.now", new=MagicMock(return_value=datetime(2026, 12, 8, 12, 0)))
+@patch("services.house_request_service.now", new=MagicMock(return_value=datetime(2026, 12, 8, 12, 0, tzinfo=UTC)))
 def test_cutoff_returns_24_hours_ago():
-    assert house_request_service._cutoff() == datetime(2026, 12, 7, 12, 0)
+    assert house_request_service._cutoff() == datetime(2026, 12, 7, 12, 0, tzinfo=UTC)
 
 
 @pytest.mark.parametrize("role, house_id, is_exiled, expected", [
@@ -30,7 +30,7 @@ def test_create_request_notifies_all_lords(mock_create):
     created_req = MagicMock(id=50)
     mock_create.return_value = created_req
     knight = MagicMock(id=1, username="Jon")
-    time = datetime(2026, 12, 7, 15, 0)
+    time = datetime(2026, 12, 7, 15, 0, tzinfo=UTC)
 
     result = house_request_service.create_request(knight, house_id=3, created_at=time)
 

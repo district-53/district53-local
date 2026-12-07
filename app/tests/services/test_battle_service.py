@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -115,7 +115,7 @@ def test_accept_duel(mock_pending, mock_db):
 
 @patch("services.battle_service.db")
 @patch("services.battle_service.notification_service.create", new=MagicMock())
-@patch("services.battle_service.now", new=MagicMock(return_value=datetime(2026, 12, 7, 20, 0)))
+@patch("services.battle_service.now", new=MagicMock(return_value=datetime(2026, 12, 7, 20, 0, tzinfo=UTC)))
 @patch("services.battle_service.pending_battle")
 def test_decline_duel(mock_pending, mock_db):
     battle = MagicMock(id=10, challenger_id=1, discipline="melee", status="pending")
@@ -131,7 +131,7 @@ def test_decline_duel(mock_pending, mock_db):
 
 @patch("services.battle_service.notification_service.create")
 @patch("services.battle_service.user_repo.get_user")
-@patch("services.battle_service.now", new=MagicMock(return_value=datetime(2026, 12, 7, 21, 0)))
+@patch("services.battle_service.now", new=MagicMock(return_value=datetime(2026, 12, 7, 21, 0, tzinfo=UTC)))
 @patch("services.battle_service.battle_repo.add_round")
 @patch("services.battle_service.dice.bo3_battle")
 @patch("services.battle_service.inventory_service.mod_stats", new=MagicMock(return_value={"strength": 10, "constitution": 10, "agility": 10}))
@@ -149,7 +149,7 @@ def test_fight_challenger_wins(mock_bo3, mock_add_round, mock_get_user, mock_not
 
     assert battle.winner_id == 1
     assert battle.status == "finished"
-    assert battle.finished_at == datetime(2026, 12, 7, 21, 0)
+    assert battle.finished_at == datetime(2026, 12, 7, 21, 0, tzinfo=UTC)
     assert mock_add_round.call_args_list == [
         call(5, 1, {"winner": "draw"}, None),
         call(5, 2, {"winner": "challenger"}, 1),
@@ -162,7 +162,7 @@ def test_fight_challenger_wins(mock_bo3, mock_add_round, mock_get_user, mock_not
 
 @patch("services.battle_service.notification_service.create", new=MagicMock())
 @patch("services.battle_service.user_repo.get_user")
-@patch("services.battle_service.now", new=MagicMock(return_value=datetime(2026, 12, 7, 21, 0)))
+@patch("services.battle_service.now", new=MagicMock(return_value=datetime(2026, 12, 7, 21, 0, tzinfo=UTC)))
 @patch("services.battle_service.battle_repo.add_round")
 @patch("services.battle_service.dice.bo3_battle")
 @patch("services.battle_service.inventory_service.mod_stats", new=MagicMock(return_value={"strength": 10, "constitution": 10, "agility": 10}))

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -106,8 +106,8 @@ def test_change_avatar_rolls_back_on_error(mock_save_picture, mock_db):
 @patch("services.profile_service.user_repo.get_user")
 @patch("services.profile_service.battle_repo.last_battles")
 def test_battle_record_builds_history_for_challenger_and_opponent(mock_last_battles, mock_get_user):
-    t1 = datetime(2026, 12, 6, 14, 0)
-    t2 = datetime(2026, 12, 7, 19, 30)
+    t1 = datetime(2026, 12, 6, 14, 0, tzinfo=UTC)
+    t2 = datetime(2026, 12, 7, 19, 30, tzinfo=UTC)
 
     b1 = MagicMock(challenger_id=1, opponent_id=2, discipline="joust", winner_id=1, finished_at=t1)
     b2 = MagicMock(challenger_id=3, opponent_id=1, discipline="melee", winner_id=3, finished_at=t2)
