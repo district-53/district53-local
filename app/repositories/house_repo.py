@@ -1,8 +1,8 @@
 from extensions import db
-from models import User
-from models import House
-from sqlalchemy import func, select
+from models import House, User
 from models.house_approval import HouseApproval
+from sqlalchemy import func, select
+
 
 def list_houses(include_pending: bool = False):
     stmt = select(House)

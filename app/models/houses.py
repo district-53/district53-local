@@ -2,7 +2,6 @@ from extensions import db
 
 from models.utils import now
 
-
 HOUSE_STATUSES = ("pending", "active")
 REQUIRED_HEAD_APPROVALS = 3
 

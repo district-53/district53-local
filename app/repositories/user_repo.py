@@ -1,5 +1,5 @@
 from extensions import db
-from models import Knight, House, User
+from models import Knight, User
 from sqlalchemy import select
 
 #write

@@ -1,7 +1,7 @@
 from errors import DomainError
 from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
-from services import house_request_service, house_membership_service
+from services import house_membership_service, house_request_service
 
 house_requests_bp = Blueprint("house_requests", __name__)
 
