@@ -29,6 +29,9 @@
                                             <span class="badge bg-dark text-warning text-uppercase">
                                                 {{ t.discipline }}
                                             </span>
+                                            <span class="badge border border-dark text-dark text-uppercase">
+                                                {{ t.league }} league
+                                            </span>
                                             <small class="text-body-secondary">
                                                 {{ t.starts_at | kyiv_time }}
                                                 {% if item.host_house %} · House {{ item.host_house.name }}{% endif %}
@@ -56,6 +59,11 @@
                                             <form method="post" action="{{ url_for('tournaments.join_tournament', tournament_id=t.id) }}" class="m-0">
                                                 <button type="submit" class="btn btn-dark btn-sm">Join</button>
                                             </form>
+                                        {% elif t.status == 'open' and current_user.role == 'knight' and item.join_reason %}
+                                            <div class="text-end">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Join</button>
+                                                <small class="d-block text-body-secondary">{{ item.join_reason }}</small>
+                                            </div>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -80,7 +88,7 @@
                                         <input type="text" id="tournament-name" name="name" class="form-control" placeholder="Grand Tourney of Summerhall" maxlength="100" required>
                                     </div>
 
-                                    <div class="col-12 col-md-3">
+                                    <div class="col-6 col-md-2">
                                         <label for="tournament-discipline" class="form-label small text-uppercase text-body-secondary mb-1">Discipline</label>
                                         <select id="tournament-discipline" name="discipline" class="form-select" required>
                                             {% for d in disciplines %}
@@ -89,7 +97,16 @@
                                         </select>
                                     </div>
 
-                                    <div class="col-12 col-md-5">
+                                    <div class="col-6 col-md-2">
+                                        <label for="tournament-league" class="form-label small text-uppercase text-body-secondary mb-1">League</label>
+                                        <select id="tournament-league" name="league" class="form-select" required>
+                                            {% for l in leagues %}
+                                                <option value="{{ l }}">{{ l | capitalize }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
                                         <label for="tournament-starts-date" class="form-label small text-uppercase text-body-secondary mb-1">Date &amp; time (Kyiv time)</label>
                                         <div class="input-group">
                                             <input type="date" id="tournament-starts-date" name="starts_date" class="form-control" required>

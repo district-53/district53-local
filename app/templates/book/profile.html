@@ -25,6 +25,9 @@
 
                     <h2 class="h3 text-warning font-title mb-1">{{ user.username }}</h2>
                     <span class="badge text-bg-warning text-uppercase">{{ user.role }}</span>
+                    {% if card.knight %}
+                        <span class="badge border border-warning text-warning text-uppercase">{{ card.knight.league }} league</span>
+                    {% endif %}
                     {% if card.house %}
                         <p class="mt-2 mb-0">House {{ card.house.name }}</p>
                         <p class="fst-italic text-secondary">"{{ card.house.motto }}"</p>

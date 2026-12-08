@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from errors import NotFound, ValidationError
 from extensions import db
+from models.knights import LEAGUES
 from models.tournaments import DISCIPLINES
 from models.utils import now
 from repositories import (
@@ -41,23 +42,34 @@ def mark_expired_tournaments():
         db.session.commit()
 
 
+def join_message(user, tournament, knight, participant_ids):
+    if tournament.status != "open":
+        return "This tournament is no longer open for registration"
+    if user is None or user.role != "knight" or user.is_exiled or knight is None:
+        return "Only an active knight can join a tournament"
+    if user.house_id is None:
+        return "You must belong to a house to join"
+    if user.id in participant_ids:
+        return "You have already joined this tournament"
+    if len(participant_ids) >= MAX_PARTICIPANTS:
+        return "No free places left in this tournament"
+    if knight.league != tournament.league:
+        return f"Only {tournament.league} league knights can join this tournament)"
+    return None
+
+
+
 def get_tournaments(user):
     mark_expired_tournaments()
     tournaments = tournament_repo.list_tournaments()
+    viewer_knight = knight_repo.get_knight(user.id) if user is not None and user.role == "knight" else None
     result = []
     for tournament in tournaments:
         participant_ids = tournament_repo.list_participant_ids(tournament.id)
         free_places = MAX_PARTICIPANTS - len(participant_ids)
         is_joined = user is not None and user.id in participant_ids
-        can_join = (
-            user is not None
-            and user.role == "knight"
-            and user.house_id is not None
-            and not user.is_exiled
-            and tournament.status == "open"
-            and not is_joined
-            and free_places > 0
-        )
+        reason = join_message(user, tournament, viewer_knight, participant_ids)
+
         result.append({
             "tournament": tournament,
             "host_house": house_repo.get_house(tournament.host_house_id),
@@ -65,12 +77,13 @@ def get_tournaments(user):
             "free_places": free_places,
             "max_places": MAX_PARTICIPANTS,
             "is_joined": is_joined,
-            "can_join": can_join,
+            "can_join": reason is None,
+            "join_reason": reason,
         })
     return result
 
 
-def get_tournament_page(tournament_id):
+def get_tournament_page(tournament_id, user=None):
     mark_expired_tournaments()
     tournament = tournament_repo.get_tournament(tournament_id)
     if tournament is None:
@@ -78,6 +91,8 @@ def get_tournament_page(tournament_id):
 
     participant_ids = tournament_repo.list_participant_ids(tournament.id)
     participants = user_repo.get_people(participant_ids)
+    viewer_knight = knight_repo.get_knight(user.id) if user is not None and user.role == "knight" else None
+    reason = join_message(user, tournament, viewer_knight, participant_ids)
 
     tournament_battles = battle_repo.list_tournament_battles(tournament.id)
     battles = []
@@ -101,6 +116,9 @@ def get_tournament_page(tournament_id):
         "participants": participants,
         "max_places": MAX_PARTICIPANTS,
         "battles": battles,
+        "is_joined": user is not None and user.id in participant_ids,
+        "can_join": reason is None,
+        "join_reason": reason,
     }
 
 
@@ -108,23 +126,16 @@ def join_tournament(user_id, tournament_id):
     user = user_repo.get_user(user_id)
     tournament = tournament_repo.get_tournament(tournament_id)
 
-    if user is None or user.role != "knight" or user.is_exiled or knight_repo.get_knight(user.id) is None:
-        raise ValidationError("Only an active knight can join a tournament")
-
     if tournament is None:
         raise ValidationError("Tournament not found")
 
-    if tournament.status != "open":
-        raise ValidationError("This tournament is no longer open for registration")
-
+    knight = knight_repo.get_knight(user.id) if user is not None else None
     participant_ids = tournament_repo.list_participant_ids(tournament.id)
 
-    if user.id in participant_ids:
-        raise ValidationError("You have already joined this tournament")
-
-    if len(participant_ids) >= MAX_PARTICIPANTS:
-        raise ValidationError("No free places left in this tournament")
-
+    reason = join_message(user, tournament, knight, participant_ids)
+    if reason is not None:
+        raise ValidationError(reason)
+    
     tournament_repo.add_tournament_entry(tournament_id, user_id)
 
     notification_service.create(
@@ -152,7 +163,7 @@ def join_tournament(user_id, tournament_id):
 
 
 
-def create_tournament(creator_id, name, discipline, starts_at):
+def create_tournament(creator_id, name, discipline, league, starts_at):
     creator = user_repo.get_user(creator_id)
     if creator is None or creator.role != "noble":
         raise ValidationError("Only a noble can create a tournament")
@@ -164,11 +175,15 @@ def create_tournament(creator_id, name, discipline, starts_at):
     if discipline not in DISCIPLINES:
         raise ValidationError("Invalid discipline")
 
+    if league not in LEAGUES:
+        raise ValidationError("Invalid league")
+
     starts_at = validate_date(starts_at)
 
     tournament = tournament_repo.create_tournament(
         name=name,
         discipline=discipline,
+        league=league,
         host_house_id=creator.house_id,
         created_by=creator.id,
         starts_at=starts_at
