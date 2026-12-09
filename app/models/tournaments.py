@@ -1,4 +1,5 @@
 from extensions import db
+
 from models.knights import LEAGUES
 from models.utils import now
 
