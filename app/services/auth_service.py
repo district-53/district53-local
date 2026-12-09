@@ -73,7 +73,7 @@ def reg (*, role, username, email, password, house_id, is_new_house, name, motto
         target_house = house_repo.get_house(house_id)
         if target_house is None or not target_house.is_active:
             raise ValidationError("Choose an active house")
-        Knight.validate_stats(stats)
+        Knight.validate_starting_stats(stats)
     else:
         house_id = None
 
