@@ -6,9 +6,9 @@ from models.utils import now
 DISCIPLINES = ("joust", "melee", "archery")
 TOURNAMENT_STATUSES = ("open", "running", "finished", "cancelled")
 LEAGUE_GOLD_LIMITS = {
-    "bronze": (0, 30),
-    "silver": (30, 70),
-    "gold": (70, 120),
+    "bronze": (0, 10),
+    "silver": (10, 25),
+    "gold": (25, 40),
 }
 
 class Tournament(db.Model):

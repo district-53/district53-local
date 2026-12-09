@@ -17,6 +17,7 @@ def create_tournament(name, discipline, league, host_house_id, created_by, start
         discipline=discipline,
         league=league,
         gold_reward=gold_reward,
+        item_id=item_id,
         host_house_id=host_house_id,
         created_by=created_by,
         starts_at=starts_at,
