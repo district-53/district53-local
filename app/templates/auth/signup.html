@@ -85,18 +85,25 @@
                 {% endif %}
 
                 {% if role == 'knight' %}
-                    <div class="row g-2">
-                        <div class="col-4">
-                            <label for="strength" class="form-label small text-secondary">Strength</label>
-                            <input type="number" class="form-control" id="strength" name="strength" placeholder="1-100" min="1" max="100" required>
+                    {% set total_points = 60 %}
+                    <div id="stats-box" data-total="{{ total_points }}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary small">The gods of knighthood bestow 60 points upon you. Allocate them wisely!</span>
+                            <span id="points-badge" class="badge text-bg-warning fs-6">
+                                Points left: <span id="points-left">{{ total_points }}</span> / {{ total_points }}
+                            </span>
                         </div>
-                        <div class="col-4">
-                            <label for="dexterity" class="form-label small text-secondary">Dexterity</label>
-                            <input type="number" class="form-control" id="dexterity" name="dexterity" placeholder="1-100" min="1" max="100" required>
+                        <div class="row g-2">
+                            {% for stat in ['strength', 'dexterity', 'constitution'] %}
+                            <div class="col-4">
+                                <label for="{{ stat }}" class="form-label small text-secondary">{{ stat|capitalize }}</label>
+                                <input type="number" class="form-control stat-input" id="{{ stat }}" name="{{ stat }}"
+                                       value="{{ form.get(stat, '') }}" placeholder="0-60" min="0" max="60" required>
+                            </div>
+                            {% endfor %}
                         </div>
-                        <div class="col-4">
-                            <label for="constitution" class="form-label small text-secondary">Constitution</label>
-                            <input type="number" class="form-control" id="constitution" name="constitution" placeholder="1-100" min="1" max="100" required>
+                        <div id="points-hint" class="form-text text-secondary">
+                            You must allocate exactly {{ total_points }} points.
                         </div>
                     </div>
                 {% endif %}
@@ -110,4 +117,7 @@
         </div>
     </div>
 </main>
+{% if role == 'knight' %}
+    <script src="{{ url_for('static', filename='js/signup_stats.js') }}" defer></script>
+{% endif %}
 {% endblock %}
