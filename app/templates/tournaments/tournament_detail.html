@@ -30,7 +30,7 @@
                 <div class="card-body p-4 bg-warning-subtle text-dark font-manuscript fs-5" data-bs-theme="light">
                     {% include "partials/_flash.html" %}
 
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-4 border-bottom border-warning">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom border-warning">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <span class="badge {{ 'text-bg-success' if tournament.status == 'open' else ('text-bg-danger' if tournament.status == 'cancelled' else 'text-bg-secondary') }} text-uppercase">
                                 {{ tournament.status }}
@@ -48,6 +48,34 @@
                         {% if winner %}
                             <span class="badge bg-dark text-warning fs-6">🏆 Champion: {{ winner.username }}</span>
                         {% endif %}
+                    </div>
+
+                    <div class="card bg-transparent border-warning p-3 mb-4">
+                        <div class="small text-uppercase text-body-secondary fw-semibold mb-2">Champion's Prize</div>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            {% if tournament.gold_reward > 0 %}
+                                <span class="badge bg-warning text-dark fs-6">🪙 {{ tournament.gold_reward }} gold coins</span>
+                            {% endif %}
+
+                            {% if prize_item %}
+                                <div class="d-flex align-items-center gap-2 border border-warning rounded-2 px-2 py-1">
+                                    {% if prize_item.picture_id %}
+                                        <img src="{{ url_for('pictures.get_picture', picture_id=prize_item.picture_id) }}"
+                                             alt="{{ prize_item.name }}" width="36" height="36"
+                                             class="rounded-2 border border-warning object-fit-cover">
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold lh-1">{{ prize_item.name }}</div>
+                                        <small class="text-body-secondary">
+                                            {{ prize_item.slot | capitalize }} ·
+                                            STR {{ '%+d' % prize_item.str }} ·
+                                            DEX {{ '%+d' % prize_item.dex }} ·
+                                            CON {{ '%+d' % prize_item.con }}
+                                        </small>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
                     </div>
 
                     {% if tournament.status == 'open' %}

@@ -4,7 +4,8 @@ from errors import ValidationError
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from models.knights import LEAGUES
-from models.tournaments import DISCIPLINES
+from models.tournaments import DISCIPLINES, LEAGUE_GOLD_LIMITS
+from repositories import inventory_repo
 from services import tournament_service
 
 tournaments_bp = Blueprint("tournaments", __name__)
@@ -18,8 +19,14 @@ def kyiv_time_filter(dt):
 @login_required
 def list_tournaments():
     items = tournament_service.get_tournaments(current_user)
-    return render_template("tournaments/tournaments.html", tournaments=items, disciplines=DISCIPLINES, leagues=LEAGUES)
-
+    return render_template(
+        "tournaments/tournaments.html",
+        tournaments=items,
+        disciplines=DISCIPLINES,
+        leagues=LEAGUES,
+        gold_limits=LEAGUE_GOLD_LIMITS,
+        catalogue_items=inventory_repo.list_items()
+    )
 
 
 @tournaments_bp.route("/tournaments/create", methods=["POST"])
@@ -33,8 +40,26 @@ def create_tournament():
     starts_minute = request.form.get("starts_minute", "")
     starts_at = f"{starts_date}T{starts_hour}:{starts_minute}" if starts_date else ""
 
+    gold = request.form.get("gold_reward", "0").strip()
+    item_id = request.form.get("item_id", "").strip()
+
     try:
-        tournament_service.create_tournament(current_user.id, name, discipline, league, starts_at)
+        gold_reward = int(gold) if gold else 0
+        item_id = int(item_id) if item_id else None
+    except ValueError:
+        flash("Invalid prize values", "error")
+        return redirect(url_for("tournaments.list_tournaments"))
+
+    try:
+        tournament_service.create_tournament(
+            current_user.id,
+            name,
+            discipline,
+            league,
+            starts_at,
+            gold_reward=gold_reward,
+            item_id=item_id
+        )
         flash("Tournament created!", "success")
     except ValidationError as err:
         flash(str(err), "error")

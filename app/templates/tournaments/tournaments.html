@@ -35,11 +35,22 @@
                                                 {% if item.host_house %} · House {{ item.host_house.name }}{% endif %}
                                             </small>
                                         </div>
-                                        <h5 class="mb-0 fw-bold font-title">
+
+                                        <h5 class="mb-1 fw-bold font-title">
                                             <a href="{{ url_for('tournaments.view_tournament', tournament_id=t.id) }}" class="text-dark text-decoration-none">
                                                 {{ t.name }}
                                             </a>
                                         </h5>
+
+                                        <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                            <span class="text-body-secondary fw-semibold">Prize:</span>
+                                            {% if t.gold_reward > 0 %}
+                                                <span class="badge bg-warning text-dark">🪙 {{ t.gold_reward }}</span>
+                                            {% endif %}
+                                            {% if item.prize_item %}
+                                                <span class="badge bg-dark text-warning">⚔️ {{ item.prize_item.name }}</span>
+                                            {% endif %}
+                                        </div>
                                     </div>
 
                                     <div class="d-flex align-items-center gap-3 ms-3">
@@ -81,12 +92,12 @@
 
                             <form method="post" action="{{ url_for('tournaments.create_tournament') }}" class="card bg-transparent border-warning p-3 mt-3">
                                 <div class="row g-3">
-                                    <div class="col-12 col-md-4">
+                                    <div class="col-12 col-md-5">
                                         <label for="tournament-name" class="form-label small text-uppercase text-body-secondary mb-1">Name</label>
                                         <input type="text" id="tournament-name" name="name" class="form-control" placeholder="Grand Tourney of Summerhall" maxlength="100" required>
                                     </div>
 
-                                    <div class="col-6 col-md-2">
+                                    <div class="col-6 col-md-3">
                                         <label for="tournament-discipline" class="form-label small text-uppercase text-body-secondary mb-1">Discipline</label>
                                         <select id="tournament-discipline" name="discipline" class="form-select" required>
                                             {% for d in disciplines %}
@@ -95,11 +106,35 @@
                                         </select>
                                     </div>
 
-                                    <div class="col-6 col-md-2">
-                                        <label for="tournament-league" class="form-label small text-uppercase text-body-secondary mb-1">League</label>
+                                    <div class="col-6 col-md-4">
+                                        <label for="tournament-league" class="form-label small text-uppercase text-body-secondary mb-1">League (gold range)</label>
                                         <select id="tournament-league" name="league" class="form-select" required>
                                             {% for l in leagues %}
-                                                <option value="{{ l }}">{{ l | capitalize }}</option>
+                                                {% set min_g, max_g = gold_limits[l] %}
+                                                <option value="{{ l }}">
+                                                    {{ l | capitalize }} ({{ '0–' ~ max_g if min_g == 0 else '0 or ' ~ min_g ~ '–' ~ max_g }} 🪙)
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12 col-md-3">
+                                        <label for="tournament-gold" class="form-label small text-uppercase text-body-secondary mb-1">Gold reward</label>
+                                        <input type="number" id="tournament-gold" name="gold_reward" class="form-control" value="0" min="0" max="120" required>
+                                    </div>
+
+                                    <div class="col-12 col-md-5">
+                                        <label for="tournament-item" class="form-label small text-uppercase text-body-secondary mb-1">Prize item (optional)</label>
+                                        <select id="tournament-item" name="item_id" class="form-select">
+                                            <option value="">— No item —</option>
+                                            {% for slot, slot_items in catalogue_items | groupby('slot') %}
+                                                <optgroup label="{{ slot | capitalize }}">
+                                                    {% for cat_item in slot_items %}
+                                                        <option value="{{ cat_item.id }}">
+                                                            {{ cat_item.name }} (🪙 {{ cat_item.price }})
+                                                        </option>
+                                                    {% endfor %}
+                                                </optgroup>
                                             {% endfor %}
                                         </select>
                                     </div>

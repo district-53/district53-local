@@ -5,19 +5,24 @@ from zoneinfo import ZoneInfo
 from errors import NotFound, ValidationError
 from extensions import db
 from models.knights import LEAGUES
-from models.tournaments import DISCIPLINES
+from models.tournaments import DISCIPLINES, LEAGUE_GOLD_LIMITS
 from models.utils import now
 from repositories import (
     battle_repo,
     house_repo,
+    inventory_repo,
     knight_repo,
     tournament_repo,
     user_repo,
 )
-from services import balance_service, battle_service, notification_service
+from services import (
+    balance_service, 
+    battle_service, 
+    inventory_service, 
+    notification_service
+) 
 
 MAX_PARTICIPANTS = 4
-TOURNAMENT_REWARD = 30
 
 def ensure_utc(dt):
     return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
@@ -54,7 +59,7 @@ def join_message(user, tournament, knight, participant_ids):
     if len(participant_ids) >= MAX_PARTICIPANTS:
         return "No free places left in this tournament"
     if knight.league != tournament.league:
-        return f"Only {tournament.league} league knights can join this tournament)"
+        return f"Only {tournament.league} league knights can join this tournament"
     return None
 
 
@@ -74,6 +79,7 @@ def get_tournaments(user):
             "tournament": tournament,
             "host_house": house_repo.get_house(tournament.host_house_id),
             "winner": user_repo.get_user(tournament.winner_id),
+            "prize_item": inventory_repo.get_item(tournament.item_id) if tournament.item_id else None,
             "free_places": free_places,
             "max_places": MAX_PARTICIPANTS,
             "is_joined": is_joined,
@@ -113,6 +119,7 @@ def get_tournament_page(tournament_id, user=None):
         "tournament": tournament,
         "host_house": house_repo.get_house(tournament.host_house_id),
         "winner": user_repo.get_user(tournament.winner_id),
+        "prize_item": inventory_repo.get_item(tournament.item_id) if tournament.item_id else None,
         "participants": participants,
         "max_places": MAX_PARTICIPANTS,
         "battles": battles,
@@ -145,14 +152,6 @@ def join_tournament(user_id, tournament_id):
         link="/tournaments",
     )
 
-    for participant_id in participant_ids + [tournament.created_by]:
-        notification_service.create(
-            user_id=participant_id,
-            kind="tournament",
-            text=f"Sir {user.username} joined the tournament {tournament.name}",
-            link="/tournaments",
-        )
-
     participant_ids.append(user.id)
     if len(participant_ids) == MAX_PARTICIPANTS:
         run_tournament(tournament, participant_ids)
@@ -163,7 +162,7 @@ def join_tournament(user_id, tournament_id):
 
 
 
-def create_tournament(creator_id, name, discipline, league, starts_at):
+def create_tournament(creator_id, name, discipline, league, starts_at, gold_reward=0, item_id=None):
     creator = user_repo.get_user(creator_id)
     if creator is None or creator.role != "noble":
         raise ValidationError("Only a noble can create a tournament")
@@ -178,6 +177,19 @@ def create_tournament(creator_id, name, discipline, league, starts_at):
     if league not in LEAGUES:
         raise ValidationError("Invalid league")
 
+    if not isinstance(gold_reward, int) or isinstance(gold_reward, bool):
+        raise ValidationError("Gold reward must be a whole number")
+
+    if item_id is not None and inventory_repo.get_item(item_id) is None:
+        raise ValidationError("Selected prize item does not exist")
+
+    min_gold, max_gold = LEAGUE_GOLD_LIMITS[league]
+    if gold_reward != 0 and not (min_gold <= gold_reward <= max_gold):
+        raise ValidationError(f"Gold reward for {league} league must be between {min_gold} and {max_gold}")
+
+    if gold_reward == 0 and item_id is None:
+        raise ValidationError("A tournament must have at least a gold reward or an item prize")
+    
     starts_at = validate_date(starts_at)
 
     tournament = tournament_repo.create_tournament(
@@ -186,7 +198,9 @@ def create_tournament(creator_id, name, discipline, league, starts_at):
         league=league,
         host_house_id=creator.house_id,
         created_by=creator.id,
-        starts_at=starts_at
+        starts_at=starts_at,
+        gold_reward=gold_reward,
+        item_id=item_id
     )
 
     house = house_repo.get_house(creator.house_id)
@@ -221,6 +235,30 @@ def validate_date(date_text):
     return starts_at
 
 
+def grant_prize(tournament, winner_id):
+    if tournament.gold_reward > 0:
+        balance_service.add_gold(winner_id, tournament.gold_reward)
+        notification_service.create(
+            user_id=winner_id,
+            kind="tournament",
+            text=f"You received {tournament.gold_reward} gold coins for winning {tournament.name}!",
+            link=f"/tournaments/{tournament.id}",
+        )
+
+    if tournament.item_id is not None:
+        item, compensated = inventory_service.award_item(winner_id, tournament.item_id)
+        if compensated:
+            text = f"You already own {item.name}, so you received {item.price} gold coins for winning {tournament.name}!"
+        else:
+            text = f"You received {item.name} for winning {tournament.name}!"
+
+        notification_service.create(
+            user_id=winner_id,
+            kind="tournament",
+            text=text,
+            link=f"/tournaments/{tournament.id}",
+        )
+
 
 def run_tournament(tournament, participant_ids):
     tournament.status = "running"
@@ -249,7 +287,8 @@ def run_tournament(tournament, participant_ids):
     tournament.status = "finished"
 
     winner = user_repo.get_user(winner_id)
-    balance_service.add_gold(winner_id, TOURNAMENT_REWARD)
+    grant_prize(tournament, winner_id)
+
     for user_id in user_repo.list_all_user_ids(): 
         notification_service.create(
             user_id=user_id,
