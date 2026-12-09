@@ -52,6 +52,10 @@
                 {% endif %}
             {% elif battle.status == "declined" %}
                 <p class="text-center fst-italic text-secondary">{{ opponent.username }} declined the duel.</p>
+            {% elif battle.status == "finished" and battle.gold_reward > 0 %}
+                <p class="text-center text-warning fw-bold">
+                    🪙 {{ challenger.username if battle.winner_id == challenger.id else opponent.username }} won {{ battle.gold_reward }} gold
+                </p>
             {% endif %}
 
             {% if rounds %}

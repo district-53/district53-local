@@ -19,6 +19,7 @@ class Battle(db.Model):
     status = db.Column(db.Enum(*BATTLE_STATUSES, name="battle_status"), default="pending", nullable=False)
     tournament_id = db.Column(db.Integer, db.ForeignKey("tournaments.id"))
     winner_id = db.Column(db.Integer, db.ForeignKey("knights.user_id"))
+    gold_reward = db.Column(db.Integer, default=0, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=now, nullable=False)
     finished_at = db.Column(db.DateTime(timezone=True))
 
