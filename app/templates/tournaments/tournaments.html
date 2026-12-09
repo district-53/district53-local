@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import logout_button with context %}
+{% from "partials/_macros.html" import league_badge, logout_button with context %}
 {% block title %}Tournaments - Hall of Tourneys{% endblock %}
 
 {% block body %}
@@ -29,9 +29,7 @@
                                             <span class="badge bg-dark text-warning text-uppercase">
                                                 {{ t.discipline }}
                                             </span>
-                                            <span class="badge border border-dark text-dark text-uppercase">
-                                                {{ t.league }} league
-                                            </span>
+                                            {{ league_badge(t.league) }}
                                             <small class="text-body-secondary">
                                                 {{ t.starts_at | kyiv_time }}
                                                 {% if item.host_house %} · House {{ item.host_house.name }}{% endif %}

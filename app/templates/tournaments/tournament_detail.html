@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import portrait, logout_button with context %}
+{% from "partials/_macros.html" import portrait, league_badge, logout_button with context %}
 
 {% macro roll_cell(total, dice, is_winner) %}
     <td class="{{ 'text-warning fw-bold' if is_winner }}">
@@ -38,12 +38,7 @@
                             <span class="badge bg-dark text-warning text-uppercase">
                                 {{ tournament.discipline }}
                             </span>
-                            <span class="badge bg-dark text-warning text-uppercase">
-                                {{ tournament.discipline }}
-                            </span>
-                            <span class="badge border border-dark text-dark text-uppercase">
-                                {{ tournament.league }} league
-                            </span>
+                            {{ league_badge(tournament.league) }}
                             <small class="text-body-secondary">
                                 {{ tournament.starts_at | kyiv_time }}
                                 {% if host_house %} · House {{ host_house.name }}{% endif %}

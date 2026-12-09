@@ -55,3 +55,10 @@
         <button type="submit" class="btn btn-outline-warning {{ extra_class }}" title="Log out">⏻</button>
     </form>
 {% endmacro %}
+
+
+{% macro league_badge(league, extra_class='') %}
+    <span class="badge league-{{ league }} text-uppercase {{ extra_class }}">
+        {{ league }} league
+    </span>
+{% endmacro %}

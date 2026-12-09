@@ -44,3 +44,25 @@ body:has(.book-main) {
     opacity: 0.22;
     pointer-events: none;
 }
+
+
+.league-bronze {
+    background: linear-gradient(135deg, #c67d3b 0%, #8c4f1d 100%);
+    color: #fff8ee;
+    border: 1px solid #6b3a11;
+    letter-spacing: 0.04em;
+}
+
+.league-silver {
+    background: linear-gradient(135deg, #e6e9ed 0%, #aeb5be 100%);
+    color: #1b1e23;
+    border: 1px solid #7b828b;
+    letter-spacing: 0.04em;
+}
+
+.league-gold {
+    background: linear-gradient(135deg, #ffe066 0%, #d49b1a 100%);
+    color: #1c1504;
+    border: 1px solid #996d08;
+    letter-spacing: 0.04em;
+}

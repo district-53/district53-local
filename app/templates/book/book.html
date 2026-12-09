@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import portrait, sigil, stats_block, logout_button with context %}
+{% from "partials/_macros.html" import portrait, sigil, stats_block, league_badge, logout_button with context %}
 {% set title = 'Book of Knights' if kind == 'knight' else 'Book of Nobles' %}
 {% block title %}{{ title }}{% endblock %}
 
@@ -22,7 +22,7 @@
                         {% endif %}
                         <h2 class="position-relative h4 font-title mb-1">{{ card.person.username }}</h2>
                         {% if card.knight %}
-                            <span class="position-relative badge bg-dark text-warning text-uppercase mb-1">{{ card.knight.league }} league</span>
+                            {{ league_badge(card.knight.league, 'position-relative mb-1') }}
                         {% endif %}
                         <p class="position-relative fw-bold mb-1">House {{ card.house.name }}</p>
                         {% if card.house.motto %}
@@ -32,7 +32,7 @@
                 {% else %}
                     <h2 class="h4 font-title mb-1">{{ card.person.username }}</h2>
                     {% if card.knight %}
-                        <span class="badge bg-dark text-warning text-uppercase mb-1">{{ card.knight.league }} league</span>
+                        {{ league_badge(card.knight.league, 'mb-1') }}
                     {% endif %}
                     {% if card.person.role == 'knight' %}
                         <p class="fst-italic text-body-secondary">Homeless, awaiting house confirmation</p>
