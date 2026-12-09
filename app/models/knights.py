@@ -46,8 +46,14 @@ class Knight(db.Model):
     def validate_starting_stats(stats: dict):
         Knight.validate_stats(stats)
         for name in STAT_NAMES:
-            if stats[name] < STARTING_STAT_POINTS:
+            if stats[name] > STARTING_STAT_POINTS:
                 raise ValidationError(f"{name} must be from {MIN_STAT} to {STARTING_STAT_POINTS}.")
+        total = sum(stats[name] for name in STAT_NAMES)
+        if total != STARTING_STAT_POINTS:
+            raise ValidationError(
+                f"You must distribute exactly {STARTING_STAT_POINTS} points "
+                f"between strength, dexterity and constitution (you used {total})."
+            )
 
     @staticmethod
     def calculate_league(stats: dict):
