@@ -8,10 +8,10 @@ from services import tournament_service
 
 
 def test_ensure_utc_adds_utc_to_naive_datetime():
-    naive_dt = datetime(2026, 5, 10, 12, 0) # noqa: DTZ001
+    naive_dt = datetime(2026, 5, 10, 12, 0)  # noqa: DTZ001
     result = tournament_service.ensure_utc(naive_dt)
     assert result.tzinfo == UTC
-
+    
 
 def test_ensure_utc_keeps_existing_timezone():
     kyiv_dt = datetime(2026, 5, 10, 12, 0, tzinfo=ZoneInfo("Europe/Kyiv"))

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import portrait, logout_button with context %}
+{% from "partials/_macros.html" import portrait, league_badge, logout_button with context %}
 
 {% macro roll_cell(total, dice, is_winner) %}
     <td class="{{ 'text-warning fw-bold' if is_winner }}">
@@ -38,6 +38,7 @@
                             <span class="badge bg-dark text-warning text-uppercase">
                                 {{ tournament.discipline }}
                             </span>
+                            {{ league_badge(tournament.league) }}
                             <small class="text-body-secondary">
                                 {{ tournament.starts_at | kyiv_time }}
                                 {% if host_house %} · House {{ host_house.name }}{% endif %}
@@ -55,6 +56,20 @@
                         </p>
 
                         <h2 class="h5 font-title fw-bold mb-3">Registered Knights ({{ participants | length }} / {{ max_places }})</h2>
+                        {% if is_joined %}
+                            <div class="text-center mb-3">
+                                <span class="badge border border-dark text-dark">You are registered</span>
+                            </div>
+                        {% elif can_join %}
+                            <form method="post" action="{{ url_for('tournaments.join_tournament', tournament_id=tournament.id) }}" class="text-center mb-3">
+                                <button type="submit" class="btn btn-dark btn-sm">Join tournament</button>
+                            </form>
+                        {% elif current_user.role == 'knight' and join_reason %}
+                            <div class="text-center mb-3">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Join tournament</button>
+                                <small class="d-block text-body-secondary mt-1">{{ join_reason }}</small>
+                            </div>
+                        {% endif %}
                         {% if participants %}
                             <div class="list-group list-group-flush">
                                 {% for knight in participants %}

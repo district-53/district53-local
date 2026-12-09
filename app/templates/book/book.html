@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import portrait, sigil, stats_block, logout_button with context %}
+{% from "partials/_macros.html" import portrait, sigil, stats_block, league_badge, logout_button with context %}
 {% set title = 'Book of Knights' if kind == 'knight' else 'Book of Nobles' %}
 {% block title %}{{ title }}{% endblock %}
 
@@ -17,10 +17,13 @@
                     <div class="house-banner position-relative d-flex flex-column justify-content-center align-items-center my-2 py-2">
                         {% if card.house.sigil_id %}
                             <img src="{{ url_for('pictures.get_picture', picture_id=card.house.sigil_id) }}"
-                                 alt="{{ card.house.name }} sigil"
-                                 class="house-sigil-bg rounded-3 border border-3 border-warning position-absolute top-50 start-50 translate-middle">
+                                alt="{{ card.house.name }} sigil"
+                                class="house-sigil-bg rounded-3 border border-3 border-warning position-absolute top-50 start-50 translate-middle">
                         {% endif %}
                         <h2 class="position-relative h4 font-title mb-1">{{ card.person.username }}</h2>
+                        {% if card.knight %}
+                            {{ league_badge(card.knight.league, 'position-relative mb-1') }}
+                        {% endif %}
                         <p class="position-relative fw-bold mb-1">House {{ card.house.name }}</p>
                         {% if card.house.motto %}
                             <p class="position-relative fst-italic text-body-secondary mb-0">"{{ card.house.motto }}"</p>
@@ -28,6 +31,9 @@
                     </div>
                 {% else %}
                     <h2 class="h4 font-title mb-1">{{ card.person.username }}</h2>
+                    {% if card.knight %}
+                        {{ league_badge(card.knight.league, 'mb-1') }}
+                    {% endif %}
                     {% if card.person.role == 'knight' %}
                         <p class="fst-italic text-body-secondary">Homeless, awaiting house confirmation</p>
                     {% endif %}

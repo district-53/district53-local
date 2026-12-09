@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 from errors import ValidationError
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from models.knights import LEAGUES
 from models.tournaments import DISCIPLINES
 from services import tournament_service
 
@@ -17,7 +18,7 @@ def kyiv_time_filter(dt):
 @login_required
 def list_tournaments():
     items = tournament_service.get_tournaments(current_user)
-    return render_template("tournaments/tournaments.html", tournaments=items, disciplines=DISCIPLINES)
+    return render_template("tournaments/tournaments.html", tournaments=items, disciplines=DISCIPLINES, leagues=LEAGUES)
 
 
 
@@ -26,13 +27,14 @@ def list_tournaments():
 def create_tournament():
     name = request.form.get("name", "").strip()
     discipline = request.form.get("discipline", "")
+    league = request.form.get("league", "")
     starts_date = request.form.get("starts_date", "")
     starts_hour = request.form.get("starts_hour", "")
     starts_minute = request.form.get("starts_minute", "")
     starts_at = f"{starts_date}T{starts_hour}:{starts_minute}" if starts_date else ""
 
     try:
-        tournament_service.create_tournament(current_user.id, name, discipline, starts_at)
+        tournament_service.create_tournament(current_user.id, name, discipline, league, starts_at)
         flash("Tournament created!", "success")
     except ValidationError as err:
         flash(str(err), "error")
