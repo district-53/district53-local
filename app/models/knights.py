@@ -33,21 +33,12 @@ class Knight(db.Model):
     def validate_stats(stats: dict):
         for name in STAT_NAMES:
             value = stats.get(name)
-            if not isinstance(value, int) or isinstance(value, bool) or not (MIN_STAT <= value <= MAX_STAT):
-                raise ValidationError(f"{name} must be an integer from {MIN_STAT} to {MAX_STAT}.")
-            total = sum(stats[name] for name in STAT_NAMES)
-            if total != STARTING_STAT_POINTS:
-                raise ValidationError(
-                    f"You must distribute exactly {STARTING_STAT_POINTS} points "
-                        f"between strength, dexterity and constitution (you used {total})."
-                )
+        if not isinstance(value, int) or isinstance(value, bool) or not (MIN_STAT <= value <= MAX_STAT):
+            raise ValidationError(f"{name} must be an integer from {MIN_STAT} to {MAX_STAT}.")
 
     @staticmethod
     def validate_starting_stats(stats: dict):
         Knight.validate_stats(stats)
-        for name in STAT_NAMES:
-            if stats[name] > STARTING_STAT_POINTS:
-                raise ValidationError(f"{name} must be from {MIN_STAT} to {STARTING_STAT_POINTS}.")
         total = sum(stats[name] for name in STAT_NAMES)
         if total != STARTING_STAT_POINTS:
             raise ValidationError(
