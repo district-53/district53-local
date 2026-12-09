@@ -3,12 +3,13 @@ from models.battles import Battle, BattleRound
 from sqlalchemy import func, select
 
 
-def create_battle(challenger_id, opponent_id, discipline, tournament_id=None):
+def create_battle(challenger_id, opponent_id, discipline, tournament_id=None, gold_reward=0):
     battle = Battle(
         challenger_id=challenger_id,
         opponent_id=opponent_id,
         discipline=discipline,
-        tournament_id=tournament_id
+        tournament_id=tournament_id,
+        gold_reward=gold_reward,
     )
     db.session.add(battle)
     db.session.flush()

@@ -1,10 +1,14 @@
 from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
+from flask import current_app
 from models.tournaments import DISCIPLINES
 from models.utils import now
 from repositories import battle_repo, knight_repo, user_repo
-from services import dice, inventory_service, notification_service
+from services import balance_service, dice, inventory_service, notification_service
 
+
+def has_gold_for_duel(knight_id, amount):
+    return knight_repo.get_balance(knight_id) >= amount
 
 def can_challenge(viewer, target):
     if viewer.role != "knight" or target.role != "knight":
@@ -15,12 +19,18 @@ def can_challenge(viewer, target):
         return False
     if viewer.house_id is None or target.house_id is None:
         return False
+    reward = current_app.config["BATTLE_GOLD_REWARD"]
+    if not has_gold_for_duel(viewer.id, reward) or not has_gold_for_duel(target.id, reward):
+        return False
     return not battle_repo.has_pending_between(viewer.id, target.id)
 
 
 def challenge_knight(challenger, opponent_id, discipline):
     if discipline not in DISCIPLINES:
         raise ValidationError("Unknown discipline")
+    reward = current_app.config["BATTLE_GOLD_REWARD"]
+    if not has_gold_for_duel(challenger.id, reward):
+        raise ValidationError(f"You need at least {reward} gold to duel")
 
     opponent = user_repo.get_user(opponent_id)
     if (opponent is None or knight_repo.get_knight(challenger.id) is None or knight_repo.get_knight(opponent.id) is None or not can_challenge(challenger, opponent)):
@@ -30,11 +40,12 @@ def challenge_knight(challenger, opponent_id, discipline):
         challenger_id=challenger.id,
         opponent_id=opponent.id,
         discipline=discipline,
+        gold_reward=reward,
     )
     notification_service.create(
         user_id=opponent.id,
         kind="challenge",
-        text=f"{challenger.username} challenged you to a {discipline} duel!",
+        text=f"{challenger.username} challenged you to a {discipline} duel for {battle.gold_reward} gold!",
         link=f"/battles/{battle.id}"
     )
     db.session.commit()
@@ -52,6 +63,8 @@ def pending_battle(user, battle_id):
 
 def accept(user, battle_id):
     battle = pending_battle(user, battle_id)
+    if not has_gold_for_duel(battle.challenger_id, battle.gold_reward) or not has_gold_for_duel(battle.opponent_id, battle.gold_reward):
+        raise ValidationError(f"Both knights need at least {battle.gold_reward} gold for this duel")
     battle.status = "accepted"
     fight(battle)
     db.session.commit()
@@ -92,12 +105,19 @@ def fight(battle):
     battle.status = "finished"
     battle.finished_at = now()
 
+    loser_id = battle.opponent_id if battle.winner_id == battle.challenger_id else battle.challenger_id
+    battle.gold_reward = min(battle.gold_reward, knight_repo.get_balance(loser_id))
+    if battle.gold_reward > 0:
+        balance_service.spend_gold(loser_id, battle.gold_reward)
+        balance_service.add_gold(battle.winner_id, battle.gold_reward)
+
+
     winner = user_repo.get_user(battle.winner_id)
     for knight_id in (battle.challenger_id, battle.opponent_id):
         notification_service.create(
             user_id=knight_id,
             kind="challenge",
-            text=f"{winner.username} won the {battle.discipline} duel!",
+            text=f"{winner.username} won the {battle.discipline} duel and {battle.gold_reward} gold!",
             link=f"/battles/{battle.id}",
         )
 
