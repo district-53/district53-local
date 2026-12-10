@@ -35,11 +35,22 @@
                                                 {% if item.host_house %} · House {{ item.host_house.name }}{% endif %}
                                             </small>
                                         </div>
-                                        <h5 class="mb-0 fw-bold font-title">
+
+                                        <h5 class="mb-1 fw-bold font-title">
                                             <a href="{{ url_for('tournaments.view_tournament', tournament_id=t.id) }}" class="text-dark text-decoration-none">
                                                 {{ t.name }}
                                             </a>
                                         </h5>
+
+                                        <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                            <span class="text-body-secondary fw-semibold">Prize:</span>
+                                            {% if t.gold_reward > 0 %}
+                                                <span class="badge bg-warning text-dark">🪙 {{ t.gold_reward }}</span>
+                                            {% endif %}
+                                            {% if item.prize_item %}
+                                                <span class="badge bg-dark text-warning">⚔️ {{ item.prize_item.name }}</span>
+                                            {% endif %}
+                                        </div>
                                     </div>
 
                                     <div class="d-flex align-items-center gap-3 ms-3">
@@ -74,32 +85,74 @@
                     {% endif %}
 
                     {% if current_user.role == 'noble' and not current_user.is_exiled %}
-                        <details class="mt-3 border-top border-warning pt-3">
+                        {% set active_league = selected_league if selected_league in leagues else leagues[0] %}
+                        {% set min_g, max_g = gold_limits[active_league] %}
+
+                        <details class="mt-3 border-top border-warning pt-3" {{ 'open' if form_open }}>
                             <summary class="btn btn-outline-dark w-100 fw-semibold">
                                 + Create new tournament
                             </summary>
 
                             <form method="post" action="{{ url_for('tournaments.create_tournament') }}" class="card bg-transparent border-warning p-3 mt-3">
+                                <button type="submit" name="league" value="{{ active_league }}" hidden></button>
+
                                 <div class="row g-3">
-                                    <div class="col-12 col-md-4">
-                                        <label for="tournament-name" class="form-label small text-uppercase text-body-secondary mb-1">Name</label>
-                                        <input type="text" id="tournament-name" name="name" class="form-control" placeholder="Grand Tourney of Summerhall" maxlength="100" required>
+                                    <div class="col-12">
+                                        <label class="form-label small text-uppercase text-body-secondary mb-1">League</label>
+                                        <div class="btn-group w-100" role="group" aria-label="Select league">
+                                            {% for l in leagues %}
+                                                {% set l_min, l_max = gold_limits[l] %}
+                                                <button type="submit"
+                                                        name="league"
+                                                        value="{{ l }}"
+                                                        formaction="{{ url_for('tournaments.list_tournaments') }}"
+                                                        formmethod="get"
+                                                        formnovalidate
+                                                        class="btn {{ 'btn-dark' if l == active_league else 'btn-outline-dark' }}">
+                                                    {{ l | capitalize }} ({{ l_min }}–{{ l_max }} 🪙)
+                                                </button>
+                                            {% endfor %}
+                                        </div>
                                     </div>
 
-                                    <div class="col-6 col-md-2">
+                                    <div class="col-12 col-md-8">
+                                        <label for="tournament-name" class="form-label small text-uppercase text-body-secondary mb-1">Name</label>
+                                        <input type="text" id="tournament-name" name="name" class="form-control"
+                                               value="{{ form_data.get('name', '') }}"
+                                               placeholder="Grand Tourney of Summerhall" maxlength="100" required>
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
                                         <label for="tournament-discipline" class="form-label small text-uppercase text-body-secondary mb-1">Discipline</label>
                                         <select id="tournament-discipline" name="discipline" class="form-select" required>
                                             {% for d in disciplines %}
-                                                <option value="{{ d }}">{{ d | capitalize }}</option>
+                                                <option value="{{ d }}" {{ 'selected' if form_data.get('discipline') == d }}>{{ d | capitalize }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>
 
-                                    <div class="col-6 col-md-2">
-                                        <label for="tournament-league" class="form-label small text-uppercase text-body-secondary mb-1">League</label>
-                                        <select id="tournament-league" name="league" class="form-select" required>
-                                            {% for l in leagues %}
-                                                <option value="{{ l }}">{{ l | capitalize }}</option>
+                                    <div class="col-12 col-md-3">
+                                        <label for="tournament-gold" class="form-label small text-uppercase text-body-secondary mb-1">
+                                            Gold ({{ '0–' ~ max_g if min_g == 0 else '0 or ' ~ min_g ~ '–' ~ max_g }} 🪙)
+                                        </label>
+                                        <input type="number" id="tournament-gold" name="gold_reward" class="form-control"
+                                               value="{{ form_data.get('gold_reward', '0') }}" min="0" max="{{ max_g }}" required>
+                                    </div>
+
+                                    <div class="col-12 col-md-5">
+                                        <label for="tournament-item" class="form-label small text-uppercase text-body-secondary mb-1">
+                                            Prize item ({{ active_league }} tier)
+                                        </label>
+                                        <select id="tournament-item" name="item_id" class="form-select">
+                                            <option value="">— No item —</option>
+                                            {% for slot, slot_items in catalogue_items | groupby('slot') %}
+                                                <optgroup label="{{ slot | capitalize }}">
+                                                    {% for cat_item in slot_items %}
+                                                        <option value="{{ cat_item.id }}" {{ 'selected' if form_data.get('item_id') == (cat_item.id | string) }}>
+                                                            {{ cat_item.name }} (🪙 {{ cat_item.price }})
+                                                        </option>
+                                                    {% endfor %}
+                                                </optgroup>
                                             {% endfor %}
                                         </select>
                                     </div>
@@ -107,24 +160,25 @@
                                     <div class="col-12 col-md-4">
                                         <label for="tournament-starts-date" class="form-label small text-uppercase text-body-secondary mb-1">Date &amp; time (Kyiv time)</label>
                                         <div class="input-group">
-                                            <input type="date" id="tournament-starts-date" name="starts_date" class="form-control" required>
+                                            <input type="date" id="tournament-starts-date" name="starts_date" class="form-control"
+                                                   value="{{ form_data.get('starts_date', '') }}" required>
                                             <select name="starts_hour" aria-label="Hour" class="form-select" style="max-width: 75px;" required>
                                                 {% for h in range(24) %}
                                                     {% set hh = '%02d' % h %}
-                                                    <option value="{{ hh }}">{{ hh }}</option>
+                                                    <option value="{{ hh }}" {{ 'selected' if form_data.get('starts_hour') == hh }}>{{ hh }}</option>
                                                 {% endfor %}
                                             </select>
                                             <select name="starts_minute" aria-label="Minute" class="form-select" style="max-width: 75px;" required>
                                                 {% for m in range(60) %}
                                                     {% set mm = '%02d' % m %}
-                                                    <option value="{{ mm }}">{{ mm }}</option>
+                                                    <option value="{{ mm }}" {{ 'selected' if form_data.get('starts_minute') == mm }}>{{ mm }}</option>
                                                 {% endfor %}
                                             </select>
                                         </div>
                                     </div>
 
                                     <div class="col-12 text-end">
-                                        <button type="submit" class="btn btn-dark">Announce Tournament</button>
+                                        <button type="submit" name="league" value="{{ active_league }}" class="btn btn-dark">Announce Tournament</button>
                                     </div>
                                 </div>
                             </form>

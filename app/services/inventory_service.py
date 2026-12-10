@@ -36,6 +36,19 @@ def buy_item(user, item_id):
         raise
     return item
 
+
+def award_item(knight_id, item_id):
+    item = inventory_repo.get_item(item_id)
+    if item is None:
+        raise NotFound("No such item in the armory")
+    if inventory_repo.owns_item(knight_id, item.id):
+        if item.price > 0:
+            balance_service.add_gold(knight_id, item.price)
+        return item, True
+    inventory_repo.add_owned_item(knight_id, item.id)
+    return item, False
+
+
 def equip(user, item_id):
     knight = get_knight(user)
     item = inventory_repo.get_item(item_id)

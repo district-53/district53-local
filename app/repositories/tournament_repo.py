@@ -11,11 +11,13 @@ def list_tournaments():
     return db.session.scalars(select(Tournament).order_by(Tournament.starts_at)).all()
 
 
-def create_tournament(name, discipline, league, host_house_id, created_by, starts_at):
+def create_tournament(name, discipline, league, host_house_id, created_by, starts_at, gold_reward=0, item_id=None):
     tournament = Tournament(
         name=name,
         discipline=discipline,
         league=league,
+        gold_reward=gold_reward,
+        item_id=item_id,
         host_house_id=host_house_id,
         created_by=created_by,
         starts_at=starts_at,
