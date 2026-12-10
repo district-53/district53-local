@@ -15,6 +15,17 @@ def kyiv_time_filter(dt):
     return dt.astimezone(ZoneInfo("Europe/Kyiv")).strftime("%d %b %Y, %H:%M")
 
 def render_tournaments_page(form_data=None, form_open=False):
+    form_data = form_data or {}
+    selected_league = form_data.get("league")
+    if selected_league not in LEAGUES:
+        selected_league = LEAGUES[0]
+
+    min_gold, max_gold = LEAGUE_GOLD_LIMITS[selected_league]
+    filtered_items = [
+        item for item in inventory_repo.list_items()
+        if min_gold <= item.price <= max_gold
+    ]
+    
     items = tournament_service.get_tournaments(current_user)
     return render_template(
         "tournaments/tournaments.html",
@@ -22,14 +33,17 @@ def render_tournaments_page(form_data=None, form_open=False):
         disciplines=DISCIPLINES,
         leagues=LEAGUES,
         gold_limits=LEAGUE_GOLD_LIMITS,
-        catalogue_items=inventory_repo.list_items(),
-        form_data=form_data or {},
+        selected_league=selected_league,
+        catalogue_items=filtered_items,
+        form_data=form_data,
         form_open=form_open,
     )
 
 @tournaments_bp.route("/tournaments")
 @login_required
 def list_tournaments():
+    if request.args.get("league") in LEAGUES:
+        return render_tournaments_page(form_data=request.args, form_open=True)
     return render_tournaments_page()
 
 

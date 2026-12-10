@@ -184,6 +184,14 @@ def create_tournament(creator_id, name, discipline, league, starts_at, gold_rewa
         raise ValidationError("Selected prize item does not exist")
 
     min_gold, max_gold = LEAGUE_GOLD_LIMITS[league]
+
+    if item_id is not None:
+        item = inventory_repo.get_item(item_id)
+        if item is None:
+            raise ValidationError("Selected prize item does not exist")
+        if not (min_gold <= item.price <= max_gold):
+            raise ValidationError(f"Prize item for {league} league must cost between {min_gold} and {max_gold} gold")
+        
     if gold_reward != 0 and not (min_gold <= gold_reward <= max_gold):
         raise ValidationError(f"Gold reward for {league} league must be between {min_gold} and {max_gold}")
 
