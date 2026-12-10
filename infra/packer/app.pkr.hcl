@@ -2,7 +2,7 @@
 source "vagrant" "app" {
   source_path   = "district53/base"
   provider      = "virtualbox"
-  skip_add      = true   
+  skip_add      = true
   communicator  = "ssh"
   insert_key    = false
 

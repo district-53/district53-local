@@ -15,7 +15,3 @@ chmod 600 /home/vagrant/.ssh/authorized_keys
 chown vagrant:vagrant /home/vagrant/.ssh/authorized_keys
 
 echo "UseDNS no" >> /etc/ssh/sshd_config
-
-
-
-	

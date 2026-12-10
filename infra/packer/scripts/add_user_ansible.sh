@@ -20,11 +20,3 @@ chown $USER_NAME:$USER_NAME /home/$USER_NAME/.ssh
 echo "$ANSIBLE_PUBKEY" >> /home/$USER_NAME/.ssh/authorized_keys
 chmod 600 /home/$USER_NAME/.ssh/authorized_keys
 chown $USER_NAME:$USER_NAME /home/$USER_NAME/.ssh/authorized_keys
-
-
-
-
-
-
-
-	

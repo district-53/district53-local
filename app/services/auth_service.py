@@ -131,5 +131,3 @@ def reg (*, role, username, email, password, house_id, is_new_house, name, motto
         db.session.rollback()
         raise
     return user
-
-

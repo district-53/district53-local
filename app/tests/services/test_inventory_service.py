@@ -135,5 +135,3 @@ def test_unequip_slot(mock_repo_unequip, mock_db):
 
     inventory_service.unequip(MagicMock(id=1), slot=slot)
     assert mock_db.session.commit.call_count == 1
-
-

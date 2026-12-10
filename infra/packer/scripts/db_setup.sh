@@ -10,7 +10,7 @@ apt update
 apt install -y "postgresql-${VERSION}" "postgresql-client-${VERSION}" python3-psycopg2
 
 systemctl stop postgresql
-systemctl disable postgresql 
+systemctl disable postgresql
 
 useradd --system --no-create-home --shell /usr/sbin/nologin seaweedfs
 
@@ -25,7 +25,3 @@ curl -fsSL -o /tmp/weed.tar.gz "$SEAWEEDFS_URL"
 
 tar -xzf /tmp/weed.tar.gz -C /usr/local/bin weed
 rm -f /tmp/weed.tar.gz
-
-
-
-	
