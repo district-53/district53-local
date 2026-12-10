@@ -1,40 +1,28 @@
-# SSH keys: every user creates their own
+# secrets and keys: every user creates their own
+infra/secrets/
 infra/keys/
-keys/*
-!keys/*.pub
 infra/packer/keys/*
 !infra/packer/keys/*.pub
-infra/packer/output
-infra/packer/packer_cache/
-infra/packer/.vagrant
-infra/vms/.vagrant/
-infra/jenkins/.vagrant/
-*.box
-# Vagrant local state
-infra/.vagrant/
+.env
 
-# Python cache & compiled files
+# Vagrant and Packer (local stack)
+.vagrant/
+*.box
+infra/packer/output/
+infra/packer/packer_cache/
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Virtual environment
 venv/
 .venv/
-
-# Environment variables & local SQLite databases
-.env
+.ruff_cache/
+.pytest_cache/
 *.db
 *.sqlite3
 instance/
 
-# IDE local settings
+# editors and OS
 .vscode/
 .idea/
-# Infra secrets for local development
-infra/secrets/
-
-# macOS system files
 .DS_Store
-infra/packer/*/output/
-.vagrant/
