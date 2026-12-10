@@ -8,8 +8,11 @@ The only link between them is a version tag of app-local.
     git clone https://github.com/district-53/district53-local.git
     git clone https://github.com/district-53/district53-cloud.git
     pip install pre-commit
-    cd district53-local && pre-commit install --config .github/.pre-commit-config.yaml && cd ..
-    cd district53-cloud && pre-commit install --config .github/.pre-commit-config.yaml && cd ..
+    cd district53-local && pre-commit install && cd ..
+    cd district53-cloud && pre-commit install && cd ..
+
+pre-commit then runs gitleaks, ruff, yamllint and other checks on every commit.
+Run it on all files once: `pre-commit run --all-files`.
 
 VS Code: File -> Add Folder to Workspace (both repos) -> Save Workspace As
 district53.code-workspace, saved OUTSIDE both repos.
@@ -25,7 +28,7 @@ district53.code-workspace, saved OUTSIDE both repos.
 ## 3. Daily flow
 1. Take a Jira ticket, then branch: `D53-<n>-short-name`
 2. Commit messages start with the key: `D53-81 add item prices`
-3. Open a PR -> 1 approval + green Lint -> squash merge
+3. Open a PR -> 1 approval + green Lint and Security -> squash merge
 
 
 ## 4. Tickets that touch both repos

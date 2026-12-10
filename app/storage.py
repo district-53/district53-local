@@ -47,5 +47,3 @@ class Storage:
     def download(self, key):
         obj = self._s3.get_object(Bucket=self._bucket, Key=key)
         return obj["Body"].read(), obj.get("ContentType", "application/octet-stream")
-
- 

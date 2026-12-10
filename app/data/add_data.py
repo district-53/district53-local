@@ -76,7 +76,7 @@ ITEMS = [
     ("Chain Mail",               "armor",   0, -2,  8,  35),
     ("Plate Armor",              "armor",   1, -4, 14,  65),
     ("Castleforged Plate",       "armor",   2, -1, 15, 100),
-      
+
     ("Wooden Shield",            "shield", -1, -1,  4,  10),
     ("Heater Shield",            "shield",  0,  1,  5,  35),
     ("Kite Shield",              "shield",  0, -2, 11,  55),

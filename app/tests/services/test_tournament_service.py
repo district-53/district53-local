@@ -11,7 +11,7 @@ def test_ensure_utc_adds_utc_to_naive_datetime():
     naive_dt = datetime(2026, 5, 10, 12, 0)  # noqa: DTZ001
     result = tournament_service.ensure_utc(naive_dt)
     assert result.tzinfo == UTC
-    
+
 
 def test_ensure_utc_keeps_existing_timezone():
     kyiv_dt = datetime(2026, 5, 10, 12, 0, tzinfo=ZoneInfo("Europe/Kyiv"))
@@ -71,7 +71,7 @@ def test_mark_expired_tournaments_cancels_expired(mock_now, mock_list_tournament
 def test_get_tournaments_knight_can_join(mock_mark_expired, mock_list_tournaments, mock_list_participants, mock_get_house, mock_get_user):
     tournament = MagicMock(id=1, status="open", host_house_id=5, winner_id=None)
     mock_list_tournaments.return_value = [tournament]
-    mock_list_participants.return_value = [10, 20]  
+    mock_list_participants.return_value = [10, 20]
     mock_get_house.return_value = {"id": 5, "name": "Stark"}
     mock_get_user.return_value = None
 
@@ -192,7 +192,7 @@ def test_join_tournament_already_joined(mock_get_user, mock_get_tournament, mock
 def test_join_tournament_full(mock_get_user, mock_get_tournament, mock_list_participants):
     mock_get_user.return_value = MagicMock(id=5, role="knight", is_exiled=False)
     mock_get_tournament.return_value = MagicMock(id=10, status="open")
-    mock_list_participants.return_value = [1, 2, 3, 4] 
+    mock_list_participants.return_value = [1, 2, 3, 4]
 
     with pytest.raises(ValidationError, match="No free places left in this tournament"):
         tournament_service.join_tournament(user_id=5, tournament_id=10)
@@ -209,7 +209,7 @@ def test_join_tournament_full(mock_get_user, mock_get_tournament, mock_list_part
 def test_join_tournament_success_without_starting(mock_get_user, mock_get_tournament, mock_list_participants, mock_add_entry, mock_notify, mock_run, mock_db):
     mock_get_user.return_value = MagicMock(id=3, username="Lancelot", role="knight", is_exiled=False)
     mock_get_tournament.return_value = MagicMock(id=10, name="Spring Joust", status="open", created_by=99)
-    mock_list_participants.return_value = [1, 2]  
+    mock_list_participants.return_value = [1, 2]
 
     tournament_service.join_tournament(user_id=3, tournament_id=10)
 
@@ -231,7 +231,7 @@ def test_join_tournament_starts_when_full(mock_get_user, mock_get_tournament, mo
     tournament = MagicMock(id=10, name="Spring Joust", status="open", created_by=99)
     mock_get_user.return_value = MagicMock(id=4, username="Gawain", role="knight", is_exiled=False)
     mock_get_tournament.return_value = tournament
-    mock_list_participants.return_value = [1, 2, 3]  
+    mock_list_participants.return_value = [1, 2, 3]
 
     tournament_service.join_tournament(user_id=4, tournament_id=10)
 
@@ -288,7 +288,7 @@ def test_create_tournament_success(mock_get_user, mock_validate_date, mock_creat
     created_tournament = MagicMock(id=42, name="Winter Cup")
     mock_create_t.return_value = created_tournament
     mock_get_house.return_value = MagicMock(name="Stark")
-    mock_list_users.return_value = [1, 2, 3]  
+    mock_list_users.return_value = [1, 2, 3]
 
     result = tournament_service.create_tournament(creator_id=1, name="Tournament 1", discipline=valid_discipline, starts_at="2027-01-01T12:00")
 
@@ -300,7 +300,7 @@ def test_create_tournament_success(mock_get_user, mock_validate_date, mock_creat
         created_by=1,
         starts_at=parsed_date,
     )
-    assert mock_notify.call_count == 2  
+    assert mock_notify.call_count == 2
     assert mock_db.session.commit.call_count == 1
 
 
@@ -363,4 +363,3 @@ def test_run_tournament_full_bracket(mock_shuffle, mock_create_battle, mock_figh
     assert tournament.status == "finished"
     mock_add_gold.assert_called_once_with(3, tournament_service.TOURNAMENT_REWARD)
     assert mock_notify.call_count == 4
-

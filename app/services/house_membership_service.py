@@ -8,14 +8,14 @@ from services.exile_service import send_to_wall
 
 
 #check if user is active head of house_id, return house if yes, raise NotAllowed if not
-def _require_house_head(user: User, house_id: int) -> House: 
+def _require_house_head(user: User, house_id: int) -> House:
     if not user.is_authenticated or user.is_exiled or user.role != "noble":
         raise NotAllowed("Only an active house head can perform this action")
 
     head_house = house_repo.get_active_head_house_for_user(user.id)
     if head_house is None or head_house.id != house_id:
         raise NotAllowed("You are not the active head of this house")
-    
+
     return head_house
 
 

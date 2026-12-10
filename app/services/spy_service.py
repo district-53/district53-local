@@ -10,7 +10,7 @@ from repositories import gossip_repo, knight_repo
 def _new_gossip_key() -> str:
     while True:
         key = "GOSP-" + secrets.token_hex(4).upper()
-        if not gossip_repo.key_exists(key): 
+        if not gossip_repo.key_exists(key):
             return key
 
 

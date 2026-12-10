@@ -26,7 +26,7 @@ MAX_PARTICIPANTS = 4
 
 def ensure_utc(dt):
     return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
-    
+
 def mark_expired_tournaments():
     current_time = now()
     changed = False
@@ -142,7 +142,7 @@ def join_tournament(user_id, tournament_id):
     reason = join_message(user, tournament, knight, participant_ids)
     if reason is not None:
         raise ValidationError(reason)
-    
+
     tournament_repo.add_tournament_entry(tournament_id, user_id)
 
     notification_service.create(
@@ -155,7 +155,7 @@ def join_tournament(user_id, tournament_id):
     participant_ids.append(user.id)
     if len(participant_ids) == MAX_PARTICIPANTS:
         run_tournament(tournament, participant_ids)
-    
+
     db.session.commit()
 
 
@@ -191,13 +191,13 @@ def create_tournament(creator_id, name, discipline, league, starts_at, gold_rewa
             raise ValidationError("Selected prize item does not exist")
         if not (min_gold <= item.price <= max_gold):
             raise ValidationError(f"Prize item for {league} league must cost between {min_gold} and {max_gold} gold")
-        
+
     if gold_reward != 0 and not (min_gold <= gold_reward <= max_gold):
         raise ValidationError(f"Gold reward for {league} league must be between {min_gold} and {max_gold}")
 
     if gold_reward == 0 and item_id is None:
         raise ValidationError("A tournament must have at least a gold reward or an item prize")
-    
+
     starts_at = validate_date(starts_at)
 
     tournament = tournament_repo.create_tournament(
@@ -232,7 +232,7 @@ def validate_date(date_text):
     try:
         starts_at = datetime.fromisoformat(date_text)
     except (ValueError, TypeError):
-        raise ValidationError("Incorrect date format")
+        raise ValidationError("Incorrect date format") from None
 
     starts_at = starts_at.replace(tzinfo=ZoneInfo("Europe/Kyiv")).astimezone(UTC)
 
@@ -297,11 +297,10 @@ def run_tournament(tournament, participant_ids):
     winner = user_repo.get_user(winner_id)
     grant_prize(tournament, winner_id)
 
-    for user_id in user_repo.list_all_user_ids(): 
+    for user_id in user_repo.list_all_user_ids():
         notification_service.create(
             user_id=user_id,
             kind="tournament",
             text=f"Tournament {tournament.name} has finished! Champion: Sir {winner.username}.",
             link=f"/tournaments/{tournament.id}",
         )
-    
