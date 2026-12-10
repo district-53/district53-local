@@ -15,5 +15,10 @@
     {% block body %}{% endblock %}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     {% block scripts %}{% endblock %}
+    {% if current_user.is_authenticated %}
+        <script src="{{ url_for('static', filename='js/live.js') }}"
+                data-url="{{ url_for('live.live') }}"
+                data-interval="{{ LIVE_POLL_SECONDS }}"></script>
+    {% endif %}
 </body>
 </html>

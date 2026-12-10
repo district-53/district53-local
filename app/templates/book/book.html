@@ -94,11 +94,8 @@
             </div>
             <a href="{{ url_for('notifications.inbox') }}" class="btn btn-outline-warning position-relative" title="Inbox">
                 ✉
-                {% if unread_notifications > 0 %}
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                        {{ unread_notifications }}
-                    </span>
-                {% endif %}
+                    <span data-live="unread"
+                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {{ 'd-none' if unread_notifications == 0 }}">{{ unread_notifications }}</span>
             </a>
             {% if current_user.role == 'knight' %}
                 <a href="{{ url_for('armory.armory') }}" class="btn btn-outline-warning" title="Armory">⚔</a>
@@ -118,7 +115,7 @@
 
     {% if current_user.role == 'knight' %}
         <span class="badge bg-dark border border-warning border-end-0 rounded-0 rounded-start-4 text-warning d-inline-flex align-items-center gap-1 px-3 py-2 mt-2 position-absolute top-0 end-0 fs-6" title="Gold balance">
-            🪙 {{ knight_balance }}
+            🪙 <span data-live="gold">{{ knight_balance }}</span>
         </span>
     {% endif %}
 </div>
