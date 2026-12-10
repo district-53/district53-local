@@ -1,7 +1,7 @@
 # Working with app-local and app-cloud
 
 **app-local owns the code, app-cloud owns where it runs.**
-The only link between them is a version tag of app-local.
+The only link between them: the `config` job clones district53-local (`APP_BRANCH`, default `main`) and deploys it.
 
 ## 1. Setup (once)
     mkdir district53 && cd district53
@@ -36,3 +36,9 @@ district53.code-workspace, saved OUTSIDE both repos.
 - Link the PRs to each other: "Needs district-53/district53-cloud#12".
 - Never merge an app change that breaks on AWS (e.g. a new required env
   var) before district53-cloud provides it.
+
+## 5. Model changes (new column or table)
+There are no migrations yet: `db.create_all()` never changes an existing table.
+Put the SQL for dev in the PR's "How to test", for example:
+
+    ALTER TABLE battles ADD COLUMN IF NOT EXISTS gold_reward integer NOT NULL DEFAULT 0;
