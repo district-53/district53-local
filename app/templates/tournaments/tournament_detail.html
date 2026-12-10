@@ -17,7 +17,7 @@
 {% block title %}{{ tournament.name }} - Hall of Tourneys{% endblock %}
 
 {% block body %}
-<main class="container my-auto py-5">
+<main class="container my-auto py-5" data-live-tournament="{{ tournament.id }}" data-live-status="{{ tournament.status }}">
     <div class="row justify-content-center">
         <div class="col-12 col-lg-9">
             <div class="card border-2 border-warning shadow-lg overflow-hidden">

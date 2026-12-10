@@ -11,6 +11,7 @@ from routes.company_routes import company_bp
 from routes.exile_routes import exile_bp
 from routes.house_request_routes import house_requests_bp
 from routes.inventory_routes import inventory_bp
+from routes.live_routes import live_bp
 from routes.notification_routes import notifications_bp
 from routes.picture_routes import picture_bp
 from routes.profile_routes import profile_bp
@@ -40,10 +41,12 @@ def create_app():
     app.register_blueprint(inventory_bp)
     app.register_blueprint(tournaments_bp)
     app.register_blueprint(house_requests_bp)
+    app.register_blueprint(live_bp)
 
     register_error_handlers(app)
     command_reg(app)
 
     app.jinja_env.globals["STAT_NAMES"] = STAT_NAMES
+    app.jinja_env.globals["LIVE_POLL_SECONDS"] = app.config["LIVE_POLL_SECONDS"]
 
     return app

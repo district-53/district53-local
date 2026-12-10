@@ -10,6 +10,7 @@ load_dotenv()
 class Config:
     EXILE_SWITCH = os.getenv("EXILE_SWITCH", "0") == "1"
     BATTLE_GOLD_REWARD = int(os.getenv("BATTLE_GOLD_REWARD", "10"))
+    LIVE_POLL_SECONDS = int(os.getenv("LIVE_POLL_SECONDS", "10"))
     SECRET_KEY = os.environ["SECRET_KEY"]
     SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"] 
     SQLALCHEMY_TRACK_MODIFICATIONS = False

@@ -15,7 +15,7 @@
 {% block title %}Duel #{{ battle.id }} - Hall of Tourneys{% endblock %}
 
 {% block body %}
-<main class="container my-auto py-5">
+<main class="container my-auto py-5" data-live-battle="{{ battle.id }}" data-live-status="{{ battle.status }}">
     <div class="card bg-dark text-light border-warning border-2 shadow-lg mx-auto col-12 col-lg-8">
         <div class="card-header border-warning d-flex justify-content-between align-items-center">
             <a href="{{ url_for('notifications.inbox') }}" class="btn btn-outline-warning btn-sm">← Inbox</a>
