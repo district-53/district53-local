@@ -16,11 +16,11 @@ from repositories import (
     user_repo,
 )
 from services import (
-    balance_service, 
-    battle_service, 
-    inventory_service, 
-    notification_service
-) 
+    balance_service,
+    battle_service,
+    inventory_service,
+    notification_service,
+)
 
 MAX_PARTICIPANTS = 4
 
