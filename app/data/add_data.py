@@ -17,6 +17,8 @@ HOUSES = [
     ("Targaryen",               "Fire and Blood"),
     ("Baratheon",               "Ours Is the Fury"),
     ("Tyrell",                  "Growing Strong"),
+    ("Martell",                 "Unbowed, Unbent, Unbroken"),
+    ("Greyjoy",                 "We Do Not Sow"),
     ("Mormont",                 "Here We Stand"),
     ("Tarth",                   ""),
     ("Selmy",                   ""),
@@ -24,27 +26,36 @@ HOUSES = [
 ]
 
 KNIGHTS = [
-    ("Jaime Lannister",         "Lannister",            (88, 92, 80),               "white",                "jaime_lannister.png"),
-    ("Loras Tyrell",            "Tyrell",               (65, 88, 60),               "regular",              "loras_tyrell.png"),
-    ("Brienne Tarth",           "Tarth",                (90, 70, 85),               "regular",              "brienne_tarth.png"),
-    ("Jorah Mormont",           "Mormont",              (75, 65, 80),               "regular",              "jorah_mormont.png"),
-    ("Jon Snow",                "Stark",                (82, 80, 86),               "regular",              "jon_snow.png"),
-    ("Barristan Selmy",         "Selmy",                (78, 90, 70),               "white",                "barristan_selmy.png"),
-    ("Baelor Targaryen",        "Targaryen",            (85, 78, 82),               "regular",              "baelor_targaryen.png"),
-    ("Duncan the Tall",         "Hedge Knights",        (95, 55, 92),               "regular",              "duncan_the_tall.png"),
-    ("Daemon Targaryen",        "Targaryen",            (84, 91, 74),               "regular",              "daemon_targaryen.png"),
+    ("Jaime Lannister",         "Lannister",            (86, 95, 82),               "white",                "jaime_lannister.png"),
+    ("Loras Tyrell",            "Tyrell",               (66, 89, 64),               "regular",              "loras_tyrell.png"),
+    ("Brienne Tarth",           "Tarth",                (91, 72, 88),               "regular",              "brienne_tarth.png"),
+    ("Jorah Mormont",           "Mormont",              (78, 64, 82),               "regular",              "jorah_mormont.png"),
+    ("Jon Snow",                "Stark",                (75, 81, 80),               "regular",              "jon_snow.png"),
+    ("Barristan Selmy",         "Selmy",                (82, 93, 78),               "white",                "barristan_selmy.png"),
+    ("Baelor Targaryen",        "Targaryen",            (85, 80, 82),               "regular",              "baelor_targaryen.png"),
+    ("Duncan the Tall",         "Hedge Knights",        (95, 54, 93),               "regular",              "duncan_the_tall.png"),
+    ("Daemon Targaryen",        "Targaryen",            (84, 91, 76),               "regular",              "daemon_targaryen.png"),
+    ("Oberyn Martell",          "Martell",              (78, 96, 76),               "regular",              "oberyn_martell.png"),
+    ("Victarion Greyjoy",       "Greyjoy",              (89, 58, 86),               "regular",              "victarion_greyjoy.png"),
+    ("Thoros of Myr",           "Hedge Knights",        (72, 74, 76),               "regular",              "thoros_of_myr.png"),
+    ("Beric Dondarrion",        "Hedge Knights",        (68, 76, 62),               "regular",              "beric_dondarrion.png"),
+    ("Theon Greyjoy",           "Greyjoy",              (45, 76, 38),               "regular",              "theon_greyjoy.png"),
+    ("Dickon Tarly",            "Tyrell",               (52, 46, 50),               "regular",              "dickon_tarly.png"),
+    ("Waymar Royce",            "Stark",                (48, 52, 45),               "regular",              "waymar_royce.png"),
+    ("Podrick Payne",           "Lannister",            (44, 48, 52),               "regular",              "podrick_payne.png"),
+    ("Lancel Lannister",        "Lannister",            (42, 46, 40),               "regular",              "lancel_lannister.png"),
 ]
+
 
 NOBLES = [
     ("Ned Stark",               "Stark",                "ned_stark.png"),
     ("Cersei Lannister",        "Lannister",            "cersei_lannister.png"),
+    ("Tyrion Lannister",        "Lannister",            "tyrion_lannister.png"),
+    ("Daenerys Targaryen",      "Targaryen",            "daenerys_targaryen.png"),
+    ("Robert Baratheon",        "Baratheon",            "robert_baratheon.png"),
     ("Olenna Tyrell",           "Tyrell",               "olenna_tyrell.png"),
-    ("Viserys Targaryen",       "Targaryen",            None),
-    ("Robert Baratheon",        "Baratheon",            None),
-    ("Jeor Mormont",            "Mormont",              None),
-    ("Selwyn Tarth",            "Tarth",                None),
-    ("Arstan Selmy",            "Selmy",                None),
-    ("Ser Eustace Osgrey",      "Hedge Knights",        None),
+    ("Doran Martell",           "Martell",              "doran_martell.png"),
+    ("Lyanna Mormont",          "Mormont",              "lyanna_mormont.png"),
 ]
 
 FREELANCERS = [
@@ -54,18 +65,27 @@ FREELANCERS = [
 ]
 
 ITEMS = [
-    ("Longsword",            "weapon",  4, -1, -1, 15),   
-    ("Longbow",              "weapon", -2,  8, -2, 30),   
-    ("Lance",                "weapon",  8, -3,  2, 40),   
-    ("War Hammer",           "weapon", 11, -2,  0, 55),  
-    ("Valyrian Steel Sword", "weapon",  8,  7, -1, 85),   
-    ("Leather Armor",        "armor",  -1,  3,  2, 15),  
-    ("Chain Mail",           "armor",   0, -2,  7, 35),   
-    ("Plate Armor",          "armor",   0, -3, 13, 65),   
-    ("Wooden Shield",        "shield", -1, -1,  4, 10),   
-    ("Kite Shield",          "shield", -1, -2, 10, 40),   
-    ("Leather Cap",          "helmet", -1,  2,  2, 10),   
-    ("Great Helm",           "helmet",  0, -2,  8, 35),   
+    ("Dagger",                   "weapon",  1,  2, -1,  10),
+    ("Longsword",                "weapon",  3,  1, -1,  15),
+    ("Longbow",                  "weapon", -2,  9, -2,  30),
+    ("Lance",                    "weapon",  8, -3,  1,  35),
+    ("War Hammer",               "weapon",  9, -3,  1,  60),
+    ("Valyrian Steel Sword",     "weapon",  8,  8,  0, 100),
+
+    ("Leather Armor",            "armor",  -1,  2,  2,  15),
+    ("Chain Mail",               "armor",   0, -2,  8,  35),
+    ("Plate Armor",              "armor",   1, -4, 14,  65),
+    ("Castleforged Plate",       "armor",   2, -1, 15, 100),
+      
+    ("Wooden Shield",            "shield", -1, -1,  4,  10),
+    ("Heater Shield",            "shield",  0,  1,  5,  35),
+    ("Kite Shield",              "shield",  0, -2, 11,  55),
+    ("Tower Shield",             "shield",  2, -4, 16,  85),
+
+    ("Leather Cap",              "helmet", -1,  2,  1,  10),
+    ("Steel Halfhelm",           "helmet",  0,  0,  5,  30),
+    ("Great Helm",               "helmet",  1, -3, 11,  55),
+    ("Visored Knight Helm",      "helmet",  2,  0, 12,  85),
 ]
 
 ITEMS_DIR = Path(__file__).resolve().parent / "items"
