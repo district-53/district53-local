@@ -26,40 +26,40 @@ HOUSES = [
 ]
 
 KNIGHTS = [
-    ("Jaime Lannister",         "Lannister",            (86, 95, 82),               "white",                "jaime_lannister.png"),
-    ("Loras Tyrell",            "Tyrell",               (66, 89, 64),               "regular",              "loras_tyrell.png"),
-    ("Brienne Tarth",           "Tarth",                (91, 72, 88),               "regular",              "brienne_tarth.png"),
-    ("Jorah Mormont",           "Mormont",              (78, 64, 82),               "regular",              "jorah_mormont.png"),
-    ("Jon Snow",                "Stark",                (75, 81, 80),               "regular",              "jon_snow.png"),
-    ("Barristan Selmy",         "Selmy",                (82, 93, 78),               "white",                "barristan_selmy.png"),
-    ("Baelor Targaryen",        "Targaryen",            (85, 80, 82),               "regular",              "baelor_targaryen.png"),
-    ("Duncan the Tall",         "Hedge Knights",        (95, 54, 93),               "regular",              "duncan_the_tall.png"),
-    ("Daemon Targaryen",        "Targaryen",            (84, 91, 76),               "regular",              "daemon_targaryen.png"),
-    ("Oberyn Martell",          "Martell",              (78, 96, 76),               "regular",              "oberyn_martell.png"),
-    ("Victarion Greyjoy",       "Greyjoy",              (89, 58, 86),               "regular",              "victarion_greyjoy.png"),
-    ("Thoros of Myr",           "Hedge Knights",        (72, 74, 76),               "regular",              "thoros_of_myr.png"),
-    ("Beric Dondarrion",        "Hedge Knights",        (68, 76, 62),               "regular",              "beric_dondarrion.png"),
-    ("Theon Greyjoy",           "Greyjoy",              (45, 76, 38),               "regular",              "theon_greyjoy.png"),
-    ("Dickon Tarly",            "Tyrell",               (52, 46, 50),               "regular",              "dickon_tarly.png"),
-    ("Waymar Royce",            "Stark",                (48, 52, 45),               "regular",              "waymar_royce.png"),
-    ("Podrick Payne",           "Lannister",            (44, 48, 52),               "regular",              "podrick_payne.png"),
-    ("Lancel Lannister",        "Lannister",            (42, 46, 40),               "regular",              "lancel_lannister.png"),
+    ("Jaime Lannister",         "Lannister",            (86, 95, 82),               "white",                "jaime_lannister.webp"),
+    ("Loras Tyrell",            "Tyrell",               (66, 89, 64),               "regular",              "loras_tyrell.webp"),
+    ("Brienne Tarth",           "Tarth",                (91, 72, 88),               "regular",              "brienne_tarth.webp"),
+    ("Jorah Mormont",           "Mormont",              (78, 64, 82),               "regular",              "jorah_mormont.webp"),
+    ("Jon Snow",                "Stark",                (75, 81, 80),               "regular",              "jon_snow.webp"),
+    ("Barristan Selmy",         "Selmy",                (82, 93, 78),               "white",                "barristan_selmy.webp"),
+    ("Baelor Targaryen",        "Targaryen",            (85, 80, 82),               "regular",              "baelor_targaryen.webp"),
+    ("Duncan the Tall",         "Hedge Knights",        (95, 54, 93),               "regular",              "duncan_the_tall.webp"),
+    ("Daemon Targaryen",        "Targaryen",            (84, 91, 76),               "regular",              "daemon_targaryen.webp"),
+    ("Oberyn Martell",          "Martell",              (78, 96, 76),               "regular",              "oberyn_martell.webp"),
+    ("Victarion Greyjoy",       "Greyjoy",              (89, 58, 86),               "regular",              "victarion_greyjoy.webp"),
+    ("Thoros of Myr",           "Hedge Knights",        (72, 74, 76),               "regular",              "thoros_of_myr.webp"),
+    ("Beric Dondarrion",        "Hedge Knights",        (68, 76, 62),               "regular",              "beric_dondarrion.webp"),
+    ("Theon Greyjoy",           "Greyjoy",              (45, 76, 38),               "regular",              "theon_greyjoy.webp"),
+    ("Dickon Tarly",            "Tyrell",               (52, 46, 50),               "regular",              "dickon_tarly.webp"),
+    ("Waymar Royce",            "Stark",                (48, 52, 45),               "regular",              "waymar_royce.webp"),
+    ("Podrick Payne",           "Lannister",            (44, 48, 52),               "regular",              "podrick_payne.webp"),
+    ("Lancel Lannister",        "Lannister",            (42, 46, 40),               "regular",              "lancel_lannister.webp"),
 ]
 
 
 NOBLES = [
-    ("Ned Stark",               "Stark",                "ned_stark.png"),
-    ("Cersei Lannister",        "Lannister",            "cersei_lannister.png"),
-    ("Tyrion Lannister",        "Lannister",            "tyrion_lannister.png"),
-    ("Daenerys Targaryen",      "Targaryen",            "daenerys_targaryen.png"),
-    ("Robert Baratheon",        "Baratheon",            "robert_baratheon.png"),
-    ("Olenna Tyrell",           "Tyrell",               "olenna_tyrell.png"),
-    ("Doran Martell",           "Martell",              "doran_martell.png"),
-    ("Lyanna Mormont",          "Mormont",              "lyanna_mormont.png"),
+    ("Ned Stark",               "Stark",                "ned_stark.webp"),
+    ("Cersei Lannister",        "Lannister",            "cersei_lannister.webp"),
+    ("Tyrion Lannister",        "Lannister",            "tyrion_lannister.webp"),
+    ("Daenerys Targaryen",      "Targaryen",            "daenerys_targaryen.webp"),
+    ("Robert Baratheon",        "Baratheon",            "robert_baratheon.webp"),
+    ("Olenna Tyrell",           "Tyrell",               "olenna_tyrell.webp"),
+    ("Doran Martell",           "Martell",              "doran_martell.webp"),
+    ("Lyanna Mormont",          "Mormont",              "lyanna_mormont.webp"),
 ]
 
 FREELANCERS = [
-    ("Peter Claffey",           "Stark",                (70, 72, 74),               "peter_claffey.png",    1),
+    ("Peter Claffey",           "Stark",                (70, 72, 74),               "peter_claffey.webp",    1),
     ("Arlan Pennytree",         "Stark",                (60, 58, 66),               None,                   25),
     ("Lyonel Bracken",          "Lannister",            (77, 61, 70),               None,                   20),
 ]
@@ -114,14 +114,14 @@ def add_sigils():
         if house.sigil_id:
             continue
 
-        filename = house.name.lower().replace(" ", "_") + ".png"
+        filename = house.name.lower().replace(" ", "_") + ".webp"
         path = SIGILS_DIR / filename
         if not path.is_file():
             print(f"[seed] sigil missing for {house.name}: {path}")
             continue
 
         with path.open("rb") as stream:
-            upload = FileStorage(stream=stream, filename=filename, content_type="image/png")
+            upload = FileStorage(stream=stream, filename=filename, content_type="image/webp")
             try:
                 picture = save_picture(upload)
             except DomainError as error:
@@ -247,7 +247,7 @@ def add_portraits():
             continue
 
         with path.open("rb") as stream:
-            upload = FileStorage(stream=stream, filename=filename, content_type="image/png")
+            upload = FileStorage(stream=stream, filename=filename, content_type="image/webp")
             try:
                 picture = save_picture(upload, uploaded_by=user.id)
             except DomainError as error:
@@ -262,14 +262,14 @@ def add_item_images():
         if item.picture_id:
             continue
 
-        filename = item.name.lower().replace(" ", "_") + ".png"     # "Kite Shield" -> kite_shield.png
+        filename = item.name.lower().replace(" ", "_") + ".webp"     # "Kite Shield" -> kite_shield.webp
         path = ITEMS_DIR / filename
         if not path.is_file():
             print(f"[seed] image missing for {item.name}: {path}")
             continue
 
         with path.open("rb") as stream:
-            upload = FileStorage(stream=stream, filename=filename, content_type="image/png")
+            upload = FileStorage(stream=stream, filename=filename, content_type="image/webp")
             try:
                 picture = save_picture(upload)
             except DomainError as error:
