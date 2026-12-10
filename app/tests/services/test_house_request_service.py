@@ -113,4 +113,3 @@ def test_expire_for_user_skips_none(mock_expire_pending, mock_expire):
 def test_expire_for_user_calls_expire(mock_expire):
     house_request_service.expire_for_user(MagicMock(id=8))
     mock_expire.assert_called_once_with([8])
-

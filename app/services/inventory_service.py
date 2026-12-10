@@ -26,7 +26,7 @@ def buy_item(user, item_id):
         raise NotFound("No such item in the armory")
     if inventory_repo.owns_item(knight.user_id, item.id):
         raise ValidationError("You already own this item")
-    
+
     try:
         balance_service.spend_gold(knight.user_id, item.price)
         inventory_repo.add_owned_item(knight.user_id, item.id)

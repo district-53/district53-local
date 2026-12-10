@@ -26,7 +26,7 @@ def d20_round(challenger_stat, opponent_stat) -> dict:
     o_roll = d20_roll(o_advantage)
     c_total = c_roll + ability_modifier(challenger_stat)
     o_total = o_roll + ability_modifier(opponent_stat)
-    
+
     challenger_crit = (c_roll == 20 and o_roll != 20) or (o_roll == 1 and c_roll != 1)
     opponent_crit = (o_roll == 20 and c_roll != 20) or (c_roll == 1 and o_roll != 1)
 
@@ -57,5 +57,3 @@ def bo3_battle(challenger_stat, opponent_stat):
         if result["winner"]:
             wins[result["winner"]] += 1
     return rounds
-
-

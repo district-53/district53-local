@@ -8,8 +8,8 @@ from services import balance_service
 @patch("services.balance_service.knight_repo.get_balance")
 def test_get_balance_success(mock_get_balance):
     mock_get_balance.return_value = 150
-    assert balance_service.get_balance(user_id=1) == 150   
-  
+    assert balance_service.get_balance(user_id=1) == 150
+
 @patch("services.balance_service.knight_repo.get_balance")
 def test_get_balance_failure(mock_get_balance):
     mock_get_balance.return_value = None
@@ -74,8 +74,3 @@ def test_spend_gold_success(mock_get_balance, mock_spend_gold):
     mock_spend_gold.return_value = 30
 
     assert balance_service.spend_gold(1, 20) == 30
-
-
-
-
-

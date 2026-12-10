@@ -6,14 +6,14 @@ autoinstall:
 
   keyboard:
     layout: us
-  
+
   timezone: Europe/Kyiv
 
   identity:
     hostname: ubuntu-vagrant
     username: vagrant
     password: "$6$vagrantsalt$tx6cR8EhN6G4kZRctafCOQJHk2AIXYKB5lE1Kdne2mx.OJ8g5fp.ybguoF7MTC7OaU4rxLaxJN2jJF7aSua5d0"
-  
+
   ssh:
     install-server: true
     allow-pw: true
@@ -21,11 +21,11 @@ autoinstall:
   storage:
     layout:
       name: direct
-  
+
   updates: security
-  
+
   late-commands:
     - echo 'vagrant ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/vagrant
     - chmod 440 /target/etc/sudoers.d/vagrant
-  
+
   shutdown: reboot

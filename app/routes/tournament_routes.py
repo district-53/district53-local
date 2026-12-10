@@ -25,7 +25,7 @@ def render_tournaments_page(form_data=None, form_open=False):
         item for item in inventory_repo.list_items()
         if min_gold <= item.price <= max_gold
     ]
-    
+
     items = tournament_service.get_tournaments(current_user)
     return render_template(
         "tournaments/tournaments.html",

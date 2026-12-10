@@ -45,7 +45,7 @@ def test_can_see_stats_same_company(mock_get_knight, mock_is_revealed):
 def test_can_see_stats_gossip_key(mock_get_knight, mock_is_revealed, revealed, expected):
     viewer = MagicMock(id=1, role="knight", house_id=None)
     knight = MagicMock(user_id=2, knight_type="black", company_id=5)
-    mock_get_knight.return_value = MagicMock(company_id=100)  
+    mock_get_knight.return_value = MagicMock(company_id=100)
     mock_is_revealed.return_value = revealed
 
     assert spy_service.can_see_stats(viewer, knight, target_house_id=None) is expected

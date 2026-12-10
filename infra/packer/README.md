@@ -11,7 +11,7 @@ app.pkr.hcl      - box for app VM
 
 
 
-# 1. Create ssh key for ansible and change default path 
+# 1. Create ssh key for ansible and change default path
 ```ruby
 variable "ansible_pubkey_file" {
   type        = string
@@ -94,13 +94,13 @@ $env:PACKER_LOG=1; $env:PACKER_LOG_PATH="packer.log"
 ```
 
 
-# 7. Create boxes 
+# 7. Create boxes
 
 ```bash
 packer build lb.pkr.hcl
-packer build db.pkr.hcl 
+packer build db.pkr.hcl
 packer build jenkins.pkr.hcl
-packer build app.pkr.hcl 
+packer build app.pkr.hcl
 ```
 # 8. ADD to vagrant
 ```bash

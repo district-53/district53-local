@@ -59,7 +59,7 @@ class Knight(db.Model):
     def update_league(self, stats = None):
         target_stats = stats if stats is not None else self.get_stats()
         self.league = self.calculate_league(target_stats)
-        
+
     def set_stats(self, stats: dict):
         self.validate_stats(stats)
         self.strength = stats.get("strength")
@@ -74,4 +74,3 @@ class Knight(db.Model):
             "dexterity": self.dexterity,
             "constitution": self.constitution,
         }
-    

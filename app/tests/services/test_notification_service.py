@@ -87,4 +87,3 @@ def test_mark_all_read_success(mock_mark_all_as_read, mock_db):
 
     assert mock_mark_all_as_read.call_count == 1
     assert mock_db.session.commit.call_count == 1
-
