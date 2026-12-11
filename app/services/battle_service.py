@@ -122,7 +122,6 @@ def fight(battle):
     if battle.tournament_id is None:
         winner = user_repo.get_user(battle.winner_id)
         stat_bonus = f" and +1 {battle_stat}" if stat_gained else ""
-        
         notification_service.create(
             user_id=battle.winner_id,
             kind="challenge",
