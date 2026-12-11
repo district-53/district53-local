@@ -1,7 +1,6 @@
 from errors import DomainError
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from models.knights import STAT_NAMES
 from repositories import user_repo
 from services import book_service, profile_service
 
@@ -29,7 +28,6 @@ def update_profile(user_id):
             username=request.form.get("username", "").strip(),
             email=request.form.get("email", "").strip().lower(),
             password=request.form.get("password", ""),
-            stats={name: request.form.get(name, type=int) for name in STAT_NAMES},
             photo=photo if photo and photo.filename else None,
         )
         flash("Profile updated.")
