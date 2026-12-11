@@ -53,7 +53,7 @@
                             </div>
 
                             {% if card.knight %}
-                                {{ stat_inputs(card.knight.get_stats()) }}
+                                {{ stat_inputs(card.knight.get_stats(), is_disabled=True) }}
                             {% endif %}
 
                             <input type="file" id="photo-input" name="photo" accept="image/png, image/jpeg, image/webp" class="d-none" onchange="this.form.submit()">
