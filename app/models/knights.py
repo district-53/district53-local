@@ -3,7 +3,7 @@ from extensions import db
 
 KNIGHT_TYPES = ("regular", "white")
 STAT_NAMES = ("strength", "dexterity", "constitution")
-MIN_STAT = 0
+MIN_STAT = 1
 MAX_STAT = 100
 STARTING_STAT_POINTS = 60
 
@@ -33,8 +33,8 @@ class Knight(db.Model):
     def validate_stats(stats: dict):
         for name in STAT_NAMES:
             value = stats.get(name)
-        if not isinstance(value, int) or isinstance(value, bool) or not (MIN_STAT <= value <= MAX_STAT):
-            raise ValidationError(f"{name} must be an integer from {MIN_STAT} to {MAX_STAT}.")
+            if not isinstance(value, int) or isinstance(value, bool) or not (MIN_STAT <= value <= MAX_STAT):
+                raise ValidationError(f"{name} must be an integer from {MIN_STAT} to {MAX_STAT}.")
 
     @staticmethod
     def validate_starting_stats(stats: dict):

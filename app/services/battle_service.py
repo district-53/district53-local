@@ -1,6 +1,7 @@
 from errors import NotAllowed, NotFound, ValidationError
 from extensions import db
 from flask import current_app
+from models.knights import MAX_STAT
 from models.tournaments import DISCIPLINES
 from models.utils import now
 from repositories import battle_repo, knight_repo, user_repo
@@ -105,17 +106,31 @@ def fight(battle):
     battle.status = "finished"
     battle.finished_at = now()
 
+    winner_knight = knight_repo.get_knight(battle.winner_id)
+    stats = winner_knight.get_stats()
+    old_stat = stats[battle_stat]
+    stats[battle_stat] = min(MAX_STAT, old_stat + 1)
+    winner_knight.set_stats(stats)
+    stat_gained = stats[battle_stat] > old_stat
+
     loser_id = battle.opponent_id if battle.winner_id == battle.challenger_id else battle.challenger_id
     battle.gold_reward = min(battle.gold_reward, knight_repo.get_balance(loser_id))
     if battle.gold_reward > 0:
         balance_service.spend_gold(loser_id, battle.gold_reward)
         balance_service.add_gold(battle.winner_id, battle.gold_reward)
 
-
-    winner = user_repo.get_user(battle.winner_id)
-    for knight_id in (battle.challenger_id, battle.opponent_id):
+    if battle.tournament_id is None:
+        winner = user_repo.get_user(battle.winner_id)
+        stat_bonus = f" and +1 {battle_stat}" if stat_gained else ""
+        
         notification_service.create(
-            user_id=knight_id,
+            user_id=battle.winner_id,
+            kind="challenge",
+            text=f"{winner.username} won the {battle.discipline} duel, {battle.gold_reward} gold{stat_bonus}!",
+            link=f"/battles/{battle.id}",
+        )
+        notification_service.create(
+            user_id=loser_id,
             kind="challenge",
             text=f"{winner.username} won the {battle.discipline} duel and {battle.gold_reward} gold!",
             link=f"/battles/{battle.id}",
