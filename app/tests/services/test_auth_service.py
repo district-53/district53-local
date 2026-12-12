@@ -89,7 +89,9 @@ def test_create_new_house_success(mock_taken, mock_save_pic, mock_create_house):
 
     assert result == expected_house
     mock_save_pic.assert_called_once_with(fake_sigil)
-    mock_create_house.assert_called_once_with(name="Stark", motto="Winter is Coming", sigil_id=55)
+    mock_create_house.assert_called_once_with(
+        name="Stark", motto="Winter is Coming", sigil_id=55, status="pending", head_user_id=None, created_by=None,
+    )
 
 
 
@@ -168,7 +170,7 @@ def test_reg_noble_house_not_found():
     data["is_new_house"] = False
     data["house_id"] = 4
 
-    with pytest.raises(ValidationError, match="Choose or create a house"):
+    with pytest.raises(ValidationError, match="Choose an active house"):
         auth_service.reg(**data)
 
 
@@ -178,6 +180,7 @@ def test_reg_noble_house_not_found():
 @patch("services.auth_service.user_repo.create_user")
 @patch("services.auth_service.picture_repo.save_picture")
 @patch("services.auth_service.create_new_house")
+@patch("services.auth_service.validate_new_house", new=MagicMock())
 @patch("services.auth_service.user_repo.email_taken", new=MagicMock(return_value=False))
 @patch("services.auth_service.user_repo.get_user_by_username", new=MagicMock(return_value=None))
 def test_reg_noble_creates_new_house_success(mock_create_house, mock_save_pic, mock_create_user, mock_db):
@@ -211,7 +214,7 @@ def test_reg_knight_house_not_found():
     data["photo"] = MagicMock()
     data["house_id"] = 50
 
-    with pytest.raises(ValidationError, match="Choose house"):
+    with pytest.raises(ValidationError, match="Choose an active house"):
         auth_service.reg(**data)
 
 
@@ -221,7 +224,7 @@ def test_reg_knight_house_not_found():
 @patch("services.auth_service.house_request_service.create_request")
 @patch("services.auth_service.user_repo.create_user")
 @patch("services.auth_service.picture_repo.save_picture")
-@patch("services.auth_service.Knight.validate_stats")
+@patch("services.auth_service.Knight.validate_starting_stats")
 @patch("services.auth_service.house_repo.get_house")
 @patch("services.auth_service.user_repo.email_taken", new=MagicMock(return_value=False))
 @patch("services.auth_service.user_repo.get_user_by_username", new=MagicMock(return_value=None))
