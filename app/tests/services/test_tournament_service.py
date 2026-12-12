@@ -371,3 +371,60 @@ def test_run_tournament_full_bracket(mock_shuffle, mock_create_battle, mock_figh
     assert tournament.status == "finished"
     mock_add_gold.assert_called_once_with(3, 20)
     assert mock_notify.call_count == 5
+
+
+
+def test_join_message_wrong_league():
+    user = MagicMock(id=1, role="knight", is_exiled=False, house_id=5)
+    tournament = MagicMock(status="open", league="silver")
+    knight = MagicMock(league="bronze")
+
+    reason = tournament_service.join_message(user, tournament, knight, participant_ids=[])
+
+    assert reason == "Only silver league knights can join this tournament"
+
+
+@pytest.mark.parametrize("league, gold_reward, message", [
+    ("diamond", 5, "Invalid league"),
+    ("bronze", 50, "Gold reward for bronze league must be between 0 and 10"),
+    ("bronze", 0, "A tournament must have at least a gold reward or an item prize"),
+])
+@patch("services.tournament_service.user_repo.get_user", new=MagicMock(return_value=MagicMock(id=1, role="noble")))
+def test_create_tournament_league_rules(league, gold_reward, message):
+    with pytest.raises(ValidationError, match=message):
+        tournament_service.create_tournament(
+            creator_id=1, name="Cup", discipline="archery", league=league,
+            starts_at="2027-01-01T12:00", gold_reward=gold_reward,
+        )
+
+
+@patch("services.tournament_service.notification_service.create")
+@patch("services.tournament_service.balance_service.add_gold")
+def test_grant_prize_gold(mock_add_gold, mock_notify):
+    tournament = MagicMock(id=10, name="Royal Cup", gold_reward=20, item_id=None)
+
+    tournament_service.grant_prize(tournament, winner_id=3)
+
+    mock_add_gold.assert_called_once_with(3, 20)
+    assert mock_notify.call_count == 1
+
+
+@pytest.mark.parametrize("compensated, expected_text", [
+    (False, "You received Longsword for winning Royal Cup!"),
+    (True, "You already own Longsword, so you received 15 gold coins for winning Royal Cup!"),
+])
+@patch("services.tournament_service.notification_service.create")
+@patch("services.tournament_service.inventory_service.award_item")
+@patch("services.tournament_service.balance_service.add_gold")
+def test_grant_prize_item(mock_add_gold, mock_award_item, mock_notify, compensated, expected_text):
+    tournament = MagicMock(id=10, gold_reward=0, item_id=7)
+    tournament.name = "Royal Cup"
+    item = MagicMock(price=15)
+    item.name = "Longsword"
+    mock_award_item.return_value = (item, compensated)
+
+    tournament_service.grant_prize(tournament, winner_id=3)
+
+    mock_add_gold.assert_not_called()
+    mock_award_item.assert_called_once_with(3, 7)
+    assert mock_notify.call_args.kwargs["text"] == expected_text

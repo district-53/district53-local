@@ -287,3 +287,22 @@ def test_accept_not_enough_gold(mock_pending, mock_fight):
     with pytest.raises(ValidationError, match="Both knights need at least 10 gold for this duel"):
         battle_service.accept(MagicMock(id=2), battle_id=10)
     mock_fight.assert_not_called()
+
+@pytest.mark.parametrize("old_stat, new_stat", [(10, 11), (100, 100)])
+@patch("services.battle_service.notification_service.create", new=MagicMock())
+@patch("services.battle_service.user_repo.get_user", new=MagicMock(return_value=MagicMock(username="Arthur")))
+@patch("services.battle_service.now", new=MagicMock())
+@patch("services.battle_service.battle_repo.add_round", new=MagicMock())
+@patch("services.battle_service.dice.bo3_battle", new=MagicMock(return_value=[{"winner": "challenger"}, {"winner": "challenger"}]))
+@patch("services.battle_service.inventory_service.mod_stats", new=MagicMock(return_value={"strength": 10, "dexterity": 10, "constitution": 10}))
+@patch("services.battle_service.knight_repo.get_balance", new=MagicMock(return_value=0))
+@patch("services.battle_service.knight_repo.get_knight")
+def test_fight_winner_gains_stat(mock_get_knight, old_stat, new_stat):
+    winner = MagicMock()
+    winner.get_stats.return_value = {"strength": 10, "dexterity": 10, "constitution": old_stat}
+    mock_get_knight.return_value = winner
+    battle = MagicMock(id=8, challenger_id=1, opponent_id=2, discipline="melee", gold_reward=0, tournament_id=None)
+
+    battle_service.fight(battle)
+
+    assert winner.set_stats.call_args.args[0]["constitution"] == new_stat
