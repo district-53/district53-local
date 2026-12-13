@@ -83,7 +83,7 @@ Open http://127.0.0.1:5000. Seed users: the password is the last word of the nam
 
 ```bash
 cd app
-pip install pytest
+pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests -v
 ```
 

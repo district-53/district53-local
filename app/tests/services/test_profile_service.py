@@ -11,7 +11,7 @@ def test_update_profile_username_taken():
     user = MagicMock(username="old_name", email="a@gmail.com")
 
     with pytest.raises(ValidationError, match="This username is already taken."):
-        profile_service.update_profile(user, username="new_name", email="a@gmail.com", password=None, stats={}, photo=None)
+        profile_service.update_profile(user, username="new_name", email="a@gmail.com", password=None, photo=None)
 
 
 @patch("services.profile_service.user_repo.email_taken", new=MagicMock(return_value=True))
@@ -20,25 +20,21 @@ def test_update_profile_email_taken(mock_username_taken):
     user = MagicMock(username="same_name", email="old@gmail.com")
 
     with pytest.raises(ValidationError, match="This email is already registered."):
-        profile_service.update_profile(user, username="same_name", email="new@gmail.com", password=None, stats={}, photo=None)
+        profile_service.update_profile(user, username="same_name", email="new@gmail.com", password=None, photo=None)
 
     assert mock_username_taken.call_count == 0
 
 
 @patch("services.profile_service.db")
 @patch("services.profile_service.picture_repo.save_picture")
-@patch("services.profile_service.knight_repo.get_knight")
 @patch("services.profile_service.user_repo.email_taken", new=MagicMock(return_value=False))
 @patch("services.profile_service.user_repo.username_taken", new=MagicMock(return_value=False))
-def test_update_profile_knight_full_update_success(mock_get_knight, mock_save_picture, mock_db):
+def test_update_profile_full_update_success(mock_save_picture, mock_db):
     user = MagicMock(id=1, username="old", email="old@gmail.com")
-    knight = MagicMock()
-    mock_get_knight.return_value = knight
     mock_save_picture.return_value = MagicMock(id=77)
     photo = MagicMock()
-    stats = {"strength": 10}
 
-    profile_service.update_profile(user, username="new", email="new@gmail.com", password="secret", stats=stats, photo=photo)
+    profile_service.update_profile(user, username="new", email="new@gmail.com", password="secret", photo=photo)
 
     assert user.photo_id == 77
     assert user.username == "new"
@@ -50,23 +46,21 @@ def test_update_profile_knight_full_update_success(mock_get_knight, mock_save_pi
 
 @patch("services.profile_service.db")
 @patch("services.profile_service.picture_repo.save_picture", new=MagicMock())
-@patch("services.profile_service.knight_repo.get_knight", new=MagicMock(return_value=None))
-def test_update_profile_non_knight_minimal_update_without_photo_or_password(mock_db):
+def test_update_profile_minimal_update_without_photo_or_password(mock_db):
     user = MagicMock(id=2, username="jon", email="jon@gmail.com")
 
-    profile_service.update_profile(user, username="jon", email="jon@gmail.com", password="", stats=None, photo=None)
+    profile_service.update_profile(user, username="jon", email="jon@gmail.com", password="", photo=None)
     assert mock_db.session.commit.call_count == 1
 
 
 @patch("services.profile_service.db")
 @patch("services.profile_service.picture_repo.save_picture")
-@patch("services.profile_service.knight_repo.get_knight", new=MagicMock(return_value=None))
 def test_update_profile_rolls_back_on_error(mock_save_picture, mock_db):
     user = MagicMock(id=2, username="jon", email="jon@gmail.com")
     mock_save_picture.side_effect = RuntimeError("Disk full")
 
     with pytest.raises(RuntimeError, match="Disk full"):
-        profile_service.update_profile(user, username="jon", email="jon@gmail.com", password=None, stats=None, photo=MagicMock())
+        profile_service.update_profile(user, username="jon", email="jon@gmail.com", password=None, photo=MagicMock())
 
     assert mock_db.session.commit.call_count == 0
     assert mock_db.session.rollback.call_count == 1
